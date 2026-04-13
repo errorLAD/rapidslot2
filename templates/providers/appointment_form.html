@@ -1,0 +1,587 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if is_edit %}Edit{% else %}Create{% endif %} Appointment{% endblock %}
+
+{% block content %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<style>
+    body {
+        font-family: 'Inter', sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px 0;
+    }
+
+    .appointment-form-container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+
+    .form-header {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 20px 20px 0 0;
+        padding: 30px;
+        text-align: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .form-header h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+    }
+
+    .form-header p {
+        color: #718096;
+        font-size: 1.1rem;
+        margin: 0;
+    }
+
+    .form-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 0 0 20px 20px;
+        padding: 40px 30px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-section {
+        margin-bottom: 35px;
+    }
+
+    .section-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #e2e8f0;
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    .form-group label {
+        font-weight: 600;
+        color: #4a5568;
+        margin-bottom: 8px;
+        display: block;
+        font-size: 0.95rem;
+    }
+
+    .form-control, .form-select {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 12px 16px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: white;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        outline: none;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 12px;
+        padding: 14px 28px;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-outline-secondary {
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 14px 28px;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        color: #4a5568;
+        background: white;
+    }
+
+    .btn-outline-secondary:hover {
+        background: #f7fafc;
+        border-color: #cbd5e0;
+        transform: translateY(-2px);
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 15px;
+        margin-top: 40px;
+        padding-top: 30px;
+        border-top: 2px solid #e2e8f0;
+    }
+
+    .help-card {
+        background: linear-gradient(135deg, #f6f8fb 0%, #e9ecef 100%);
+        border-radius: 16px;
+        padding: 25px;
+        margin-top: 30px;
+    }
+
+    .help-card h5 {
+        color: #2d3748;
+        font-weight: 600;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .help-item {
+        margin-bottom: 20px;
+    }
+
+    .help-item h6 {
+        color: #4a5568;
+        font-weight: 600;
+        margin-bottom: 8px;
+        font-size: 0.95rem;
+    }
+
+    .help-item p, .help-item ul {
+        color: #718096;
+        font-size: 0.9rem;
+        margin: 0;
+    }
+
+    .help-item ul {
+        padding-left: 20px;
+        margin-top: 8px;
+    }
+
+    .alert-warning {
+        background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+        border: none;
+        border-radius: 12px;
+        padding: 20px;
+        margin-top: 20px;
+    }
+
+    .error-text {
+        color: #e53e3e;
+        font-size: 0.875rem;
+        margin-top: 5px;
+        display: block;
+    }
+
+    @media (max-width: 768px) {
+        .form-row {
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .form-header, .form-card {
+            padding: 25px 20px;
+        }
+
+        .form-header h1 {
+            font-size: 1.5rem;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .btn-primary, .btn-outline-secondary {
+            width: 100%;
+        }
+
+        .appointment-form-container {
+            padding: 0 15px;
+        }
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border-radius: 25px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin: 5px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+    }
+
+    .status-pending { 
+        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); 
+        color: #92400e; 
+        border-color: #f59e0b;
+    }
+    .status-confirmed { 
+        background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%); 
+        color: #065f46; 
+        border-color: #10b981;
+    }
+    .status-completed { 
+        background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); 
+        color: #1e40af; 
+        border-color: #3b82f6;
+    }
+    .status-cancelled { 
+        background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%); 
+        color: #991b1b; 
+        border-color: #ef4444;
+    }
+    .status-no-show { 
+        background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%); 
+        color: #374151; 
+        border-color: #6b7280;
+    }
+
+    .status-option {
+        display: inline-block;
+        margin: 5px;
+    }
+
+    .status-option input[type="radio"] {
+        display: none;
+    }
+
+    .status-option input[type="radio"]:checked + .status-badge {
+        transform: scale(1.05);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        border-color: #667eea;
+        border-width: 3px;
+    }
+
+    .status-badge:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+    }
+
+    .status-options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-top: 10px;
+    }
+
+    .payment-status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border-radius: 25px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin: 5px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+    }
+
+    .payment-pending { 
+        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); 
+        color: #92400e; 
+        border-color: #f59e0b;
+    }
+    .payment-paid { 
+        background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%); 
+        color: #065f46; 
+        border-color: #10b981;
+    }
+    .payment-refunded { 
+        background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%); 
+        color: #3730a3; 
+        border-color: #6366f1;
+    }
+
+    .payment-status-option {
+        display: inline-block;
+        margin: 5px;
+    }
+
+    .payment-status-option input[type="radio"] {
+        display: none;
+    }
+
+    .payment-status-option input[type="radio"]:checked + .payment-status-badge {
+        transform: scale(1.05);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        border-color: #667eea;
+        border-width: 3px;
+    }
+
+    .payment-status-badge:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+    }
+
+    .payment-status-options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-top: 10px;
+    }
+</style>
+
+<div class="appointment-form-container">
+    
+    <!-- Page Header -->
+    <div class="form-header">
+        <h1>
+            <i class="bi bi-calendar-edit" style="color: #667eea;"></i>
+            {% if is_edit %}Edit Appointment{% else %}Create New Appointment{% endif %}
+        </h1>
+        <p>Manage your appointment details efficiently</p>
+    </div>
+    
+    <!-- Form Card -->
+    <div class="form-card">
+        <form method="post" id="appointmentForm">
+            {% csrf_token %}
+            
+            <!-- Service & Client Information -->
+            <div class="form-section">
+                <div class="section-title">
+                    <i class="bi bi-person-lines-fill" style="color: #667eea;"></i>
+                    Service & Client Information
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Service *</label>
+                    {{ form.service }}
+                    {% if form.service.errors %}
+                    <span class="error-text">{{ form.service.errors }}</span>
+                    {% endif %}
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Client Name *</label>
+                        {{ form.client_name }}
+                        {% if form.client_name.errors %}
+                        <span class="error-text">{{ form.client_name.errors }}</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Client Phone *</label>
+                        {{ form.client_phone }}
+                        {% if form.client_phone.errors %}
+                        <span class="error-text">{{ form.client_phone.errors }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Client Email (Optional)</label>
+                    {{ form.client_email }}
+                    {% if form.client_email.errors %}
+                    <span class="error-text">{{ form.client_email.errors }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Appointment Schedule -->
+            <div class="form-section">
+                <div class="section-title">
+                    <i class="bi bi-calendar-check" style="color: #667eea;"></i>
+                    Appointment Schedule
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Appointment Date *</label>
+                        {{ form.appointment_date }}
+                        {% if form.appointment_date.errors %}
+                        <span class="error-text">{{ form.appointment_date.errors }}</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Appointment Time *</label>
+                        {{ form.appointment_time }}
+                        {% if form.appointment_time.errors %}
+                        <span class="error-text">{{ form.appointment_time.errors }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Status & Payment -->
+            <div class="form-section">
+                <div class="section-title">
+                    <i class="bi bi-info-circle-fill" style="color: #667eea;"></i>
+                    Status & Payment Information
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Status</label>
+                        <div class="status-options">
+                            <label class="status-option">
+                                <input type="radio" name="status" value="pending" {% if form.status.value == 'pending' %}checked{% endif %}>
+                                <span class="status-badge status-pending">
+                                    <i class="bi bi-clock"></i> Pending Confirmation
+                                </span>
+                            </label>
+                            <label class="status-option">
+                                <input type="radio" name="status" value="confirmed" {% if form.status.value == 'confirmed' %}checked{% endif %}>
+                                <span class="status-badge status-confirmed">
+                                    <i class="bi bi-check-circle"></i> Confirmed
+                                </span>
+                            </label>
+                            <label class="status-option">
+                                <input type="radio" name="status" value="completed" {% if form.status.value == 'completed' %}checked{% endif %}>
+                                <span class="status-badge status-completed">
+                                    <i class="bi bi-check2-all"></i> Completed
+                                </span>
+                            </label>
+                            <label class="status-option">
+                                <input type="radio" name="status" value="cancelled" {% if form.status.value == 'cancelled' %}checked{% endif %}>
+                                <span class="status-badge status-cancelled">
+                                    <i class="bi bi-x-circle"></i> Cancelled
+                                </span>
+                            </label>
+                            <label class="status-option">
+                                <input type="radio" name="status" value="no_show" {% if form.status.value == 'no_show' %}checked{% endif %}>
+                                <span class="status-badge status-no-show">
+                                    <i class="bi bi-person-x"></i> No Show
+                                </span>
+                            </label>
+                        </div>
+                        {% if form.status.errors %}
+                        <span class="error-text">{{ form.status.errors }}</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Payment Status</label>
+                        <div class="payment-status-options">
+                            <label class="payment-status-option">
+                                <input type="radio" name="payment_status" value="pending" {% if form.payment_status.value == 'pending' %}checked{% endif %}>
+                                <span class="payment-status-badge payment-pending">
+                                    <i class="bi bi-hourglass-split"></i> Pending
+                                </span>
+                            </label>
+                            <label class="payment-status-option">
+                                <input type="radio" name="payment_status" value="paid" {% if form.payment_status.value == 'paid' %}checked{% endif %}>
+                                <span class="payment-status-badge payment-paid">
+                                    <i class="bi bi-check-circle-fill"></i> Paid
+                                </span>
+                            </label>
+                            <label class="payment-status-option">
+                                <input type="radio" name="payment_status" value="refunded" {% if form.payment_status.value == 'refunded' %}checked{% endif %}>
+                                <span class="payment-status-badge payment-refunded">
+                                    <i class="bi bi-arrow-counterclockwise"></i> Refunded
+                                </span>
+                            </label>
+                        </div>
+                        {% if form.payment_status.errors %}
+                        <span class="error-text">{{ form.payment_status.errors }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Payment Method</label>
+                    {{ form.payment_method }}
+                    {% if form.payment_method.errors %}
+                    <span class="error-text">{{ form.payment_method.errors }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Additional Notes -->
+            <div class="form-section">
+                <div class="section-title">
+                    <i class="bi bi-chat-left-text-fill" style="color: #667eea;"></i>
+                    Additional Information
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Notes</label>
+                    {{ form.notes }}
+                    {% if form.notes.errors %}
+                    <span class="error-text">{{ form.notes.errors }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <a href="{% url 'providers:appointment_list' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Appointments
+                </a>
+                <button type="submit" class="btn btn-primary flex-grow-1">
+                    <i class="bi bi-check-circle"></i> 
+                    {% if is_edit %}Update{% else %}Create{% endif %} Appointment
+                </button>
+            </div>
+        </form>
+        
+        <!-- Help Section -->
+        <div class="help-card">
+            <h5>
+                <i class="bi bi-lightbulb-fill" style="color: #f59e0b;"></i>
+                Quick Tips
+            </h5>
+            
+            <div class="help-item">
+                <h6>Walk-in Appointments</h6>
+                <p>Use this form to manually add walk-in customers or appointments made via phone.</p>
+            </div>
+            
+            <div class="help-item">
+                <h6>Status Options</h6>
+                <ul>
+                    <li><strong>Pending:</strong> Awaiting confirmation</li>
+                    <li><strong>Confirmed:</strong> Appointment confirmed</li>
+                    <li><strong>Completed:</strong> Service completed</li>
+                    <li><strong>Cancelled:</strong> Appointment cancelled</li>
+                </ul>
+            </div>
+            
+            <div class="help-item">
+                <h6>Payment Tracking</h6>
+                <p>Track payment status to manage your revenue. Mark as "Paid" after receiving payment.</p>
+            </div>
+            
+            {% if not provider.has_pro_features %}
+            <div class="alert alert-warning">
+                <strong><i class="bi bi-info-circle"></i> FREE Plan:</strong> You have {{ provider.remaining_appointments }} appointments remaining this month.
+                <a href="{% url 'subscriptions:pricing' %}" class="btn btn-sm btn-warning mt-2">Upgrade to PRO</a> for unlimited bookings.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

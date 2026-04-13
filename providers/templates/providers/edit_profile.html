@@ -1,0 +1,1976 @@
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Template selection logic
+    const templateRadios = document.querySelectorAll('input[name="page_template"]');
+    const templateCards = document.querySelectorAll('.template-preview-card');
+    templateRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            templateCards.forEach(card => {
+                card.classList.remove('border-blue-500', 'bg-blue-50');
+                card.classList.add('border-gray-300');
+                const checkIcon = card.querySelector('svg');
+                if (checkIcon) checkIcon.style.display = 'none';
+                const circle = card.querySelector('.template-check-indicator');
+                if (circle) {
+                    circle.style.borderColor = '#d1d5db';
+                    circle.style.backgroundColor = 'transparent';
+                }
+            });
+            const selectedLabel = this.closest('label');
+            if (selectedLabel) {
+                const selectedCard = selectedLabel.querySelector('.template-preview-card');
+                if (selectedCard) {
+                    selectedCard.classList.remove('border-gray-300');
+                    selectedCard.classList.add('border-blue-500', 'bg-blue-50');
+                    const checkIcon = selectedCard.querySelector('svg');
+                    if (checkIcon) checkIcon.style.display = 'block';
+                    const circle = selectedCard.querySelector('.template-check-indicator');
+                    if (circle) {
+                        circle.style.borderColor = '#3b82f6';
+                        circle.style.backgroundColor = '#3b82f6';
+                    }
+                }
+            }
+        });
+    });
+
+    // Hero color picker logic
+    const heroColorPicker = document.getElementById('id_hero_color');
+    const heroHexInput = document.getElementById('hero-hex-input');
+    const heroColorPresets = document.querySelectorAll('.hero-color-preset');
+    if (heroColorPicker) {
+        heroColorPicker.addEventListener('input', function() {
+            if (heroHexInput) heroHexInput.value = this.value;
+        });
+    }
+    if (heroHexInput) {
+        heroHexInput.addEventListener('input', function() {
+            let value = this.value;
+            if (!value.startsWith('#')) value = '#' + value;
+            if (/^#[0-9A-Fa-f]{6}$/.test(value)) {
+                if (heroColorPicker) heroColorPicker.value = value;
+            }
+        });
+    }
+    heroColorPresets.forEach(preset => {
+        preset.addEventListener('click', function(e) {
+            e.preventDefault();
+            const color = this.dataset.color;
+            if (heroColorPicker) heroColorPicker.value = color;
+            if (heroHexInput) heroHexInput.value = color;
+        });
+    });
+
+    // Theme color picker logic
+    const themeColorPicker = document.getElementById('id_primary_theme_color');
+    const themeHexInput = document.getElementById('theme-hex-input');
+    const themeColorPresets = document.querySelectorAll('.theme-color-preset');
+    if (themeColorPicker) {
+        themeColorPicker.addEventListener('input', function() {
+            if (themeHexInput) themeHexInput.value = this.value;
+        });
+    }
+    if (themeHexInput) {
+        themeHexInput.addEventListener('input', function() {
+            let value = this.value;
+            if (!value.startsWith('#')) value = '#' + value;
+            if (/^#[0-9A-Fa-f]{6}$/.test(value)) {
+                if (themeColorPicker) themeColorPicker.value = value;
+            }
+        });
+    }
+    themeColorPresets.forEach(preset => {
+        preset.addEventListener('click', function(e) {
+            e.preventDefault();
+            const color = this.dataset.color;
+            if (themeColorPicker) themeColorPicker.value = color;
+            if (themeHexInput) themeHexInput.value = color;
+        });
+    });
+});
+</script>
+</script>
+<script>
+// Ensure switchTab is globally available after all content
+function switchTab(event, tabName) {
+    event.preventDefault();
+    // Hide all tab contents
+    const contents = document.querySelectorAll('.tab-content');
+    contents.forEach(content => content.classList.add('hidden'));
+    // Remove active class from all buttons
+    const buttons = document.querySelectorAll('.tab-button');
+    buttons.forEach(button => {
+        button.classList.remove('border-blue-500', 'text-blue-600');
+        button.classList.add('border-transparent', 'text-gray-600');
+        button.setAttribute('aria-selected', 'false');
+    });
+    // Show selected tab content
+    const selectedTab = document.getElementById(tabName);
+    if (selectedTab) {
+        selectedTab.classList.remove('hidden');
+        selectedTab.classList.add('block');
+    } else {
+        console.error('Tab element not found:', tabName);
+    }
+    // Add active class to clicked button
+    event.target.classList.add('border-blue-500', 'text-blue-600');
+    event.target.classList.remove('border-transparent', 'text-gray-600');
+    event.target.setAttribute('aria-selected', 'true');
+}
+</script>
+{% extends 'base.html' %}
+{% load static %}
+
+
+
+
+{% block title %}Edit Profile - {{ provider.business_name }}{% endblock %}
+
+{% block content %}
+<div class="container mx-auto py-8 px-4">
+    <!-- Header -->
+    <div class="mb-6">
+        <h1 class="text-3xl font-bold text-gray-900">Edit Provider Profile</h1>
+        <p class="text-gray-600 mt-2">Manage your business information, team, and more.</p>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+        <div class="mb-6">
+            {% for message in messages %}
+                <div class="p-4 rounded-lg {% if message.tags == 'success' %}bg-green-100 text-green-800{% elif message.tags == 'error' %}bg-red-100 text-red-800{% else %}bg-blue-100 text-blue-800{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Tab Navigation -->
+    <div class="mb-6 border-b border-gray-200">
+        <div class="flex flex-wrap gap-2 lg:gap-0" role="tablist">
+            <button class="tab-button active px-4 py-3 font-medium text-sm border-b-2 border-blue-500 text-blue-600 hover:text-blue-700" 
+                    onclick="switchTab(event, 'basic')" role="tab" aria-selected="true">
+                📋 Basic Info
+            </button>
+            <button class="tab-button px-4 py-3 font-medium text-sm border-b-2 border-transparent text-gray-600 hover:text-gray-800 hover:border-gray-300" 
+                    onclick="switchTab(event, 'design')" role="tab" aria-selected="false">
+                🎨 Design
+            </button>
+            <button class="tab-button px-4 py-3 font-medium text-sm border-b-2 border-transparent text-gray-600 hover:text-gray-800 hover:border-gray-300" 
+                    onclick="switchTab(event, 'images')" role="tab" aria-selected="false">
+                🖼️ Images
+            </button>
+            <button class="tab-button px-4 py-3 font-medium text-sm border-b-2 border-transparent text-gray-600 hover:text-gray-800 hover:border-gray-300" 
+                    onclick="switchTab(event, 'about')" role="tab" aria-selected="false">
+                ℹ️ About
+            </button>
+            <button class="tab-button px-4 py-3 font-medium text-sm border-b-2 border-transparent text-gray-600 hover:text-gray-800 hover:border-gray-300" 
+                    onclick="switchTab(event, 'team')" role="tab" aria-selected="false">
+                👥 Team
+            </button>
+            <button class="tab-button px-4 py-3 font-medium text-sm border-b-2 border-transparent text-gray-600 hover:text-gray-800 hover:border-gray-300" 
+                    onclick="switchTab(event, 'testimonials')" role="tab" aria-selected="false">
+                ⭐ Testimonials
+            </button>
+            <button class="tab-button px-4 py-3 font-medium text-sm border-b-2 border-transparent text-gray-600 hover:text-gray-800 hover:border-gray-300" 
+                    onclick="switchTab(event, 'meta')" role="tab" aria-selected="false">
+                ??? SEO & Meta
+            </button>
+            <button class="tab-button px-4 py-3 font-medium text-sm border-b-2 border-transparent text-gray-600 hover:text-gray-800 hover:border-gray-300" 
+                    onclick="switchTab(event, 'social')" role="tab" aria-selected="false">
+                ??? Social & Legal
+            </button>
+        </div>
+    </div>
+
+    <!-- Form with enctype for file uploads -->
+    <form method="post" enctype="multipart/form-data" class="space-y-6">
+        {% csrf_token %}
+
+        <!-- Basic Info Tab -->
+        <div id="basic" class="tab-content block space-y-4">
+            <h2 class="text-xl font-bold text-gray-900 mb-4">Basic Business Information</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Business Name -->
+                <div>
+                    {{ form.business_name.label_tag }}
+                    {{ form.business_name }}
+                    {% if form.business_name.errors %}
+                        <div class="text-red-600 text-sm mt-1">{{ form.business_name.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Business Type -->
+                <div>
+                    {{ form.business_type.label_tag }}
+                    {{ form.business_type }}
+                    {% if form.business_type.errors %}
+                        <div class="text-red-600 text-sm mt-1">{{ form.business_type.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Hero Headline -->
+                <div>
+                    {{ form.heroheadline.label_tag }}
+                    {{ form.heroheadline }}
+                    {% if form.heroheadline.errors %}
+                        <div class="text-red-600 text-sm mt-1">{{ form.heroheadline.errors }}</div>
+                    {% endif %}
+                    <p class="text-gray-600 text-sm mt-1">Text shown as the main hero line on your landing page.</p>
+                </div>
+
+                <!-- Hero Section Headline -->
+                <div>
+                    {{ form.hero_section_headline.label_tag }}
+                    {{ form.hero_section_headline }}
+                    {% if form.hero_section_headline.errors %}
+                        <div class="text-red-600 text-sm mt-1">{{ form.hero_section_headline.errors }}</div>
+                    {% endif %}
+                    <p class="text-gray-600 text-sm mt-1">Optional subtitle headline in hero section.</p>
+                </div>
+
+                <!-- Hero Section Subheadline -->
+                <div>
+                    {{ form.hero_section_subheadline.label_tag }}
+                    {{ form.hero_section_subheadline }}
+                    {% if form.hero_section_subheadline.errors %}
+                        <div class="text-red-600 text-sm mt-1">{{ form.hero_section_subheadline.errors }}</div>
+                    {% endif %}
+                    <p class="text-gray-600 text-sm mt-1">Optional small supporting text under hero headline.</p>
+                </div>
+            </div>
+
+                <!-- Phone -->
+                <div>
+                    {{ form.phone.label_tag }}
+                    {{ form.phone }}
+                    {% if form.phone.errors %}
+                        <div class="text-red-600 text-sm mt-1">{{ form.phone.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- WhatsApp Number -->
+                <div>
+                    {{ form.whatsapp_number.label_tag }}
+                    {{ form.whatsapp_number }}
+                    {% if form.whatsapp_number.errors %}
+                        <div class="text-red-600 text-sm mt-1">{{ form.whatsapp_number.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+                    </div>
+
+        <!-- Design Tab -->
+        <div id="design" class="tab-content hidden space-y-6">
+            <h2 class="text-xl font-bold text-gray-900 mb-4">Page Design & Templates</h2>
+            
+            <!-- Page Template Selector -->
+            <div class="border border-gray-300 rounded-lg p-6 bg-white shadow-sm">
+                <h3 class="font-semibold text-lg mb-2">📱 Select Your Page Template</h3>
+                <p class="text-gray-600 mb-6">Choose a complete page design. Each template is a full-page theme that applies instantly to your booking page, while keeping your appointment section consistent.</p>
+                
+                <!-- Template Preview Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    {% if page_templates %}
+                        {% for template_key, template_info in page_templates.items %}
+                            <label class="cursor-pointer template-card">
+                                <input type="radio" name="page_template" value="{{ template_key }}" 
+                                       {% if provider.page_template == template_key or forloop.first %}checked{% endif %}
+                                       class="hidden template-radio">
+                                
+                                <!-- Card Container -->
+                                <div class="template-preview-card border-2 border-gray-300 rounded-xl p-4 transition-all hover:shadow-lg
+                                    {% if provider.page_template == template_key or forloop.first %}border-blue-500 bg-blue-50{% endif %}">
+                                    
+                                    <!-- Template Preview -->
+                                    <div class="template-preview-container mb-4 rounded-lg overflow-hidden border border-gray-200 bg-white" style="height: 200px;">
+                                        {% if template_key == 'gradient' %}
+                                            <div style="background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; padding: 20px; text-align: center;">
+                                                <div style="font-size: 28px; font-weight: bold; margin-bottom: 10px;">Gradient</div>
+                                                <div style="font-size: 12px; opacity: 0.9;">Modern glassmorphism</div>
+                                            </div>
+                                        {% elif template_key == 'split' %}
+                                            <div style="display: flex; height: 100%; background: white;">
+                                                <div style="flex: 1; background: #f3f4f6; padding: 20px; display: flex; flex-direction: column; justify-content: center;">
+                                                    <div style="font-size: 14px; font-weight: bold; color: #1e293b;">Split Layout</div>
+                                                    <div style="font-size: 11px; color: #64748b; margin-top: 5px;">Clean SaaS</div>
+                                                </div>
+                                                <div style="flex: 1; background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%); display: flex; flex-direction: column; justify-content: center; align-items: center; color: white;">
+                                                    <div style="font-size: 12px;">Professional</div>
+                                                </div>
+                                            </div>
+                                        {% elif template_key == 'centered' %}
+                                            <div style="background: #fafafa; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #000; padding: 20px; text-align: center;">
+                                                <div style="font-size: 24px; font-weight: bold; margin-bottom: 8px; color: #000;">Centered</div>
+                                                <div style="font-size: 12px; color: #404040;">Bold startup style</div>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <!-- Template Info -->
+                                    <div>
+                                        <h4 class="font-semibold text-base mb-1">{{ template_info.name }}</h4>
+                                        <p class="text-sm text-gray-600 mb-3">{{ template_info.description }}</p>
+                                        
+                                        <!-- Features List -->
+                                        <div class="space-y-1 mb-4">
+                                            {% for feature in template_info.features %}
+                                                <div class="text-xs text-gray-500 flex items-center gap-2">
+                                                    <span class="w-1 h-1 bg-gray-400 rounded-full"></span>
+                                                    {{ feature }}
+                                                </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Selection Indicator -->
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm text-gray-600">Select template</span>
+                                        <div class="template-check-indicator w-5 h-5 rounded-full border-2 border-gray-300 flex items-center justify-center transition-all"
+                                             style="{% if provider.page_template == template_key or forloop.first %}border-color: #3b82f6; background-color: #3b82f6;{% endif %}">
+                                            <svg class="w-3 h-3 text-white hidden" style="{% if provider.page_template == template_key or forloop.first %}display: block;{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path>
+                                            </svg>
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+                
+                <!-- Template Info Message -->
+                <div class="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                    <p class="text-sm text-blue-800">
+                        <strong>✨ What's included:</strong> Each template controls the complete page layout, navbar style, sections, and typography. The appointment/booking section remains consistent across all templates for a seamless experience.
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Color Customization -->
+            <div class="border border-gray-300 rounded-lg p-6 bg-white shadow-sm">
+                <h3 class="font-semibold text-lg mb-4">🎨 Customize Colors</h3>
+                <p class="text-gray-600 mb-6">Limited customization: adjust the hero section color and primary theme color of your selected template.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Hero Color -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-3">Hero Section Color</label>
+                        <div class="flex items-center gap-3 mb-4">
+                            <input type="color" id="id_hero_color" name="hero_color"
+                                   value="{{ provider.hero_color|default:'#7c3aed' }}"
+                                   class="w-16 h-12 rounded cursor-pointer border border-gray-300">
+                            <input type="text" id="hero-hex-input"
+                                   value="{{ provider.hero_color|default:'#7c3aed' }}"
+                                   placeholder="#7c3aed"
+                                   class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                        </div>
+                        {% if form.hero_color.errors %}
+                            <div class="text-red-600 text-sm mt-1">{{ form.hero_color.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Business Name Color -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-3">Business Name Color</label>
+                        <div class="flex items-center gap-3 mb-4">
+                            <input type="color" id="id_business_name_color" name="business_name_color"
+                                   value="{{ provider.business_name_color|default:'#ffffff' }}"
+                                   class="w-16 h-12 rounded cursor-pointer border border-gray-300">
+                            <input type="text" id="business-name-hex-input"
+                                   value="{{ provider.business_name_color|default:'#ffffff' }}"
+                                   placeholder="#ffffff"
+                                   class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                        </div>
+                        {% if form.business_name_color.errors %}
+                            <div class="text-red-600 text-sm mt-1">{{ form.business_name_color.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Description Text Color -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-3">Description Text Color</label>
+                        <div class="flex items-center gap-3 mb-4">
+                            <input type="color" id="id_description_text_color" name="description_text_color"
+                                   value="{{ provider.description_text_color|default:'#64748b' }}"
+                                   class="w-16 h-12 rounded cursor-pointer border border-gray-300">
+                            <input type="text" id="description-hex-input"
+                                   value="{{ provider.description_text_color|default:'#64748b' }}"
+                                   placeholder="#64748b"
+                                   class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                        </div>
+                        {% if form.description_text_color.errors %}
+                            <div class="text-red-600 text-sm mt-1">{{ form.description_text_color.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Hero Headline Color -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-3">Hero Headline Color</label>
+                        <div class="flex items-center gap-3 mb-4">
+                            <input type="color" id="id_heroheadline_color" name="heroheadline_color"
+                                   value="{{ provider.heroheadline_color|default:'#ffffff' }}"
+                                   class="w-16 h-12 rounded cursor-pointer border border-gray-300">
+                            <input type="text" id="heroheadline-hex-input"
+                                   value="{{ provider.heroheadline_color|default:'#ffffff' }}"
+                                   placeholder="#ffffff"
+                                   class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                        </div>
+                        {% if form.heroheadline_color.errors %}
+                            <div class="text-red-600 text-sm mt-1">{{ form.heroheadline_color.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Hero Section Headline Color -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-3">Hero Section Headline Color</label>
+                        <div class="flex items-center gap-3 mb-4">
+                            <input type="color" id="id_hero_section_headline_color" name="hero_section_headline_color"
+                                   value="{{ provider.hero_section_headline_color|default:'#ffffff' }}"
+                                   class="w-16 h-12 rounded cursor-pointer border border-gray-300">
+                            <input type="text" id="hero-section-headline-hex-input"
+                                   value="{{ provider.hero_section_headline_color|default:'#ffffff' }}"
+                                   placeholder="#ffffff"
+                                   class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                        </div>
+                        {% if form.hero_section_headline_color.errors %}
+                            <div class="text-red-600 text-sm mt-1">{{ form.hero_section_headline_color.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Hero Section Subheadline Color -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-3">Hero Section Subheadline Color</label>
+                        <div class="flex items-center gap-3 mb-4">
+                            <input type="color" id="id_hero_section_subheadline_color" name="hero_section_subheadline_color"
+                                   value="{{ provider.hero_section_subheadline_color|default:'#ffffff' }}"
+                                   class="w-16 h-12 rounded cursor-pointer border border-gray-300">
+                            <input type="text" id="hero-section-subheadline-hex-input"
+                                   value="{{ provider.hero_section_subheadline_color|default:'#ffffff' }}"
+                                   placeholder="#ffffff"
+                                   class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                        </div>
+                        {% if form.hero_section_subheadline_color.errors %}
+                            <div class="text-red-600 text-sm mt-1">{{ form.hero_section_subheadline_color.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Live preview -->
+                <div class="mt-6 p-4 rounded-lg bg-slate-50 border border-slate-200">
+                    <h4 class="text-sm font-semibold text-slate-700 mb-3">Live Preview</h4>
+                    <div id="hero-preview-box" class="p-4 rounded-lg" style="background: {{ provider.hero_color|default:'#7c3aed' }};">
+                        <h2 id="preview-heroheadline" class="text-3xl font-bold" style="color: {{ provider.heroheadline_color|default:'#ffffff' }};">{{ provider.heroheadline|default:'Heroheadline or section headline preview' }}</h2>
+                        <h3 id="preview-hero-section-headline" class="text-xl mt-2 font-semibold" style="color: {{ provider.hero_section_headline_color|default:'#ffffff' }};">{{ provider.hero_section_headline|default:'Hero section headline preview' }}</h3>
+                        <p id="preview-hero-section-subheadline" class="mt-2" style="color: {{ provider.hero_section_subheadline_color|default:'#ffffff' }};">{{ provider.hero_section_subheadline|default:'Hero section subheadline preview' }}</p>
+                        <p id="preview-description-text" class="mt-2" style="color: {{ provider.description_text_color|default:'#64748b' }};">{{ provider.description|default:'This is a description preview text.' }}</p>
+                    </div>
+                </div>
+                
+                <!-- Info Message -->
+                <div class="mt-6 p-4 bg-amber-50 border border-amber-200 rounded-lg">
+                    <p class="text-sm text-amber-800">
+                        <strong>📌 Note:</strong> Colors can be customized, but layout, spacing, and structure are template-controlled for a cohesive design experience.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Images Tab -->
+        <div id="images" class="tab-content hidden space-y-6">
+            <h2 class="text-xl font-bold text-gray-900 mb-4">Business Images</h2>
+            
+            <!-- Logo & Profile Image -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Business Logo -->
+                <div class="border border-gray-300 rounded-lg p-4 bg-white shadow-sm">
+                    <h3 class="font-semibold text-lg mb-3">📷 Business Logo</h3>
+                    {% if provider.logo %}
+                        <div class="mb-3">
+                            <p class="text-sm text-gray-600 mb-2">Current Logo:</p>
+                            <img src="{{ provider.logo.url }}" alt="Current Logo" class="h-24 w-24 object-cover rounded-lg border border-gray-200">
+                        </div>
+                    {% endif %}
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Upload New Logo</label>
+                        {{ form.logo }}
+                        {% if form.logo.errors %}
+                            <div class="text-red-600 text-sm mt-1">{{ form.logo.errors }}</div>
+                        {% endif %}
+                        <p class="text-gray-500 text-xs mt-1">Recommended: Square image, 200x200px or larger</p>
+                    </div>
+                </div>
+
+                <!-- Profile Image -->
+                <div class="border border-gray-300 rounded-lg p-4 bg-white shadow-sm">
+                    <h3 class="font-semibold text-lg mb-3">🖼️ Profile Image</h3>
+                    {% if provider.profile_image %}
+                        <div class="mb-3">
+                            <p class="text-sm text-gray-600 mb-2">Current Profile Image:</p>
+                            <img src="{{ provider.profile_image.url }}" alt="Current Profile" class="h-24 w-32 object-cover rounded-lg border border-gray-200">
+                        </div>
+                    {% endif %}
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Upload New Profile Image</label>
+                        {{ form.profile_image }}
+                        {% if form.profile_image.errors %}
+                            <div class="text-red-600 text-sm mt-1">{{ form.profile_image.errors }}</div>
+                        {% endif %}
+                        <p class="text-gray-500 text-xs mt-1">Recommended: 800x600px or larger</p>
+                    </div>
+                </div>
+
+                <!-- Hero Images Section -->
+                <div class="border border-gray-300 rounded-lg p-4 bg-white shadow-sm">
+                    <div class="mb-3">
+                        <h3 class="font-semibold text-lg">🏞️ Hero/Banner Images</h3>
+                        <p class="text-gray-600 mt-1">Upload up to 4 banner images for your booking page</p>
+                    </div>
+
+                    <div id="hero-images-container" class="space-y-4">
+                        {{ hero_image_formset.management_form }}
+                        
+                        {% for form in hero_image_formset.forms %}
+                        <div class="hero-image-item border border-gray-200 rounded-lg p-4 bg-gray-50">
+                            {{ form.id }}
+                            <div class="flex justify-between items-center mb-3">
+                                <h4 class="font-medium">Image {{ forloop.counter }}</h4>
+                                {% if form.DELETE %}
+                                    <label class="flex items-center gap-2 text-red-600 cursor-pointer text-sm">
+                                        {{ form.DELETE }}
+                                        <span>Remove</span>
+                                    </label>
+                                {% endif %}
+                            </div>
+                            
+                            {% if form.instance.image %}
+                            <div class="mb-3">
+                                <img src="{{ form.instance.image.url }}" alt="Hero" class="h-20 w-40 object-cover rounded-lg border border-gray-200">
+                            </div>
+                            {% endif %}
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Image File</label>
+                                    {{ form.image }}
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Caption (Optional)</label>
+                                    {{ form.caption }}
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Display Order</label>
+                                    {{ form.display_order }}
+                                </div>
+                                <div class="flex items-center gap-2 mt-6">
+                                    {{ form.is_active }}
+                                    <label for="{{ form.is_active.id_for_label }}" class="text-sm">Active</label>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- About Tab -->
+        <div id="about" class="tab-content hidden space-y-4">
+            <h2 class="text-xl font-bold text-gray-900 mb-4">About Your Business</h2>
+            
+            <!-- Mission Statement -->
+            <div>
+                {{ form.mission_statement.label_tag }}
+                {{ form.mission_statement }}
+                {% if form.mission_statement.errors %}
+                    <div class="text-red-600 text-sm mt-1">{{ form.mission_statement.errors }}</div>
+                {% endif %}
+                <p class="text-gray-600 text-sm mt-1">What does your business aim to achieve?</p>
+            </div>
+
+            <!-- Vision Statement -->
+            <div>
+                {{ form.vision_statement.label_tag }}
+                {{ form.vision_statement }}
+                {% if form.vision_statement.errors %}
+                    <div class="text-red-600 text-sm mt-1">{{ form.vision_statement.errors }}</div>
+                {% endif %}
+                <p class="text-gray-600 text-sm mt-1">Your long-term vision for the business</p>
+            </div>
+
+            <!-- About Us -->
+            <div>
+                {{ form.about_us.label_tag }}
+                {{ form.about_us }}
+                {% if form.about_us.errors %}
+                    <div class="text-red-600 text-sm mt-1">{{ form.about_us.errors }}</div>
+                {% endif %}
+                <p class="text-gray-600 text-sm mt-1">Detailed information about your business, history, expertise, etc.</p>
+            </div>
+        </div>
+
+        <!-- Team Members Tab -->
+        <div id="team" class="tab-content hidden space-y-4">
+            <div class="mb-4">
+                <h2 class="text-xl font-bold text-gray-900">Team Members</h2>
+                <p class="text-gray-600 mt-1">Add your team members to showcase your expertise and build trust with clients.</p>
+            </div>
+
+            <div id="team-formset" class="space-y-4">
+                {{ team_member_formset.management_form }}
+                
+                {% for team_form in team_member_formset.forms %}
+                    <div class="team-form border border-gray-300 rounded-lg p-4 bg-white shadow-sm" id="team-form-{{ forloop.counter0 }}">
+                        {{ team_form.id }}
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-semibold text-lg">Team Member {{ forloop.counter }}</h3>
+                            {% if team_form.DELETE %}
+                                <label class="flex items-center gap-2 text-red-600 cursor-pointer">
+                                    {{ team_form.DELETE }}
+                                    <span>Delete</span>
+                                </label>
+                            {% endif %}
+                        </div>
+
+                        <!-- Team Member Photo -->
+                        <div class="mb-4 border border-gray-200 rounded-lg p-3 bg-gray-50">
+                            <h4 class="font-medium text-sm mb-2">📷 Photo</h4>
+                            {% if team_form.instance.photo %}
+                                <div class="mb-2">
+                                    <img src="{{ team_form.instance.photo.url }}" alt="{{ team_form.instance.name }}" class="h-16 w-16 object-cover rounded-full border border-gray-200">
+                                </div>
+                            {% endif %}
+                            <div>
+                                {{ team_form.photo }}
+                                {% if team_form.photo.errors %}
+                                    <div class="text-red-600 text-sm mt-1">{{ team_form.photo.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Name -->
+                            <div>
+                                {{ team_form.name.label_tag }}
+                                {{ team_form.name }}
+                                {% if team_form.name.errors %}
+                                    <div class="text-red-600 text-sm mt-1">{{ team_form.name.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Role Title -->
+                            <div>
+                                {{ team_form.role_title.label_tag }}
+                                {{ team_form.role_title }}
+                                {% if team_form.role_title.errors %}
+                                    <div class="text-red-600 text-sm mt-1">{{ team_form.role_title.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Bio -->
+                        <div class="mt-4">
+                            {{ team_form.bio.label_tag }}
+                            {{ team_form.bio }}
+                            {% if team_form.bio.errors %}
+                                <div class="text-red-600 text-sm mt-1">{{ team_form.bio.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Specialties -->
+                        <div class="mt-4">
+                            {{ team_form.specialties.label_tag }}
+                            {{ team_form.specialties }}
+                            {% if team_form.specialties.errors %}
+                                <div class="text-red-600 text-sm mt-1">{{ team_form.specialties.errors }}</div>
+                            {% endif %}
+                            <p class="text-gray-600 text-sm mt-1">Comma-separated list of specialties</p>
+                        </div>
+
+                        <!-- Credentials -->
+                        <div class="mt-4">
+                            {{ team_form.credentials.label_tag }}
+                            {{ team_form.credentials }}
+                            {% if team_form.credentials.errors %}
+                                <div class="text-red-600 text-sm mt-1">{{ team_form.credentials.errors }}</div>
+                            {% endif %}
+                            <p class="text-gray-600 text-sm mt-1">Certifications, degrees, licenses, etc.</p>
+                        </div>
+
+                        <!-- Display Order & Is Active -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                            <div>
+                                {{ team_form.display_order.label_tag }}
+                                {{ team_form.display_order }}
+                                {% if team_form.display_order.errors %}
+                                    <div class="text-red-600 text-sm mt-1">{{ team_form.display_order.errors }}</div>
+                                {% endif %}
+                            </div>
+                            {% if team_form.is_active %}
+                                <div class="flex items-center gap-2 mt-6">
+                                    {{ team_form.is_active }}
+                                    <label for="{{ team_form.is_active.id_for_label }}">Active</label>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="text-center py-8 text-gray-500">
+                        <p class="text-lg">No team members added yet.</p>
+                        <p class="text-sm mt-2">Team members can be added through the admin panel.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Testimonials Tab -->
+        <div id="testimonials" class="tab-content hidden space-y-4">
+            <div class="mb-4">
+                <h2 class="text-xl font-bold text-gray-900">Client Testimonials</h2>
+                <p class="text-gray-600 mt-1">Showcase positive feedback from satisfied clients to build credibility.</p>
+            </div>
+
+            <div id="testimonial-formset" class="space-y-4">
+                {{ testimonial_formset.management_form }}
+                
+                {% for testimonial_form in testimonial_formset.forms %}
+                    <div class="testimonial-form border border-gray-300 rounded-lg p-4 bg-white shadow-sm" id="testimonial-form-{{ forloop.counter0 }}">
+                        {{ testimonial_form.id }}
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-semibold text-lg">Testimonial {{ forloop.counter }}</h3>
+                            {% if testimonial_form.DELETE %}
+                                <label class="flex items-center gap-2 text-red-600 cursor-pointer">
+                                    {{ testimonial_form.DELETE }}
+                                    <span>Delete</span>
+                                </label>
+                            {% endif %}
+                        </div>
+
+                        <!-- Client Photo -->
+                        <div class="mb-4 border border-gray-200 rounded-lg p-3 bg-gray-50">
+                            <h4 class="font-medium text-sm mb-2">📷 Client Photo</h4>
+                            {% if testimonial_form.instance.client_photo %}
+                                <div class="mb-2">
+                                    <img src="{{ testimonial_form.instance.client_photo.url }}" alt="{{ testimonial_form.instance.client_name }}" class="h-16 w-16 object-cover rounded-full border border-gray-200">
+                                </div>
+                            {% endif %}
+                            <div>
+                                {{ testimonial_form.client_photo }}
+                                {% if testimonial_form.client_photo.errors %}
+                                    <div class="text-red-600 text-sm mt-1">{{ testimonial_form.client_photo.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Client Name -->
+                            <div>
+                                {{ testimonial_form.client_name.label_tag }}
+                                {{ testimonial_form.client_name }}
+                                {% if testimonial_form.client_name.errors %}
+                                    <div class="text-red-600 text-sm mt-1">{{ testimonial_form.client_name.errors }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Rating -->
+                            <div>
+                                {{ testimonial_form.rating.label_tag }}
+                                {{ testimonial_form.rating }}
+                                {% if testimonial_form.rating.errors %}
+                                    <div class="text-red-600 text-sm mt-1">{{ testimonial_form.rating.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Testimonial Text -->
+                        <div class="mt-4">
+                            {{ testimonial_form.testimonial_text.label_tag }}
+                            {{ testimonial_form.testimonial_text }}
+                            {% if testimonial_form.testimonial_text.errors %}
+                                <div class="text-red-600 text-sm mt-1">{{ testimonial_form.testimonial_text.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Is Featured & Is Active -->
+                        <div class="flex gap-6 mt-4">
+                            {% if testimonial_form.is_featured %}
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    {{ testimonial_form.is_featured }}
+                                    <span>Featured testimonial</span>
+                                </label>
+                            {% endif %}
+                            {% if testimonial_form.is_active %}
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    {{ testimonial_form.is_active }}
+                                    <span>Active</span>
+                                </label>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="text-center py-8 text-gray-500">
+                        <p class="text-lg">No testimonials added yet.</p>
+                        <p class="text-sm mt-2">Testimonials can be added through the admin panel.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- SEO & Meta Tab -->
+        <div id="meta" class="tab-content hidden space-y-6">
+            <h2 class="text-xl font-bold text-gray-900 mb-4">SEO & Meta Settings</h2>
+            
+            <!-- SEO Information Card -->
+            <div class="border border-gray-300 rounded-lg p-6 bg-white shadow-sm">
+                <h3 class="font-semibold text-lg mb-4">??? Search Engine Optimization</h3>
+                <p class="text-gray-600 mb-6">Improve your visibility on search engines with custom meta tags and analytics.</p>
+                
+                <div class="space-y-6">
+                    <!-- SEO Title -->
+                    <div>
+                        <label for="seo_title" class="block text-sm font-medium text-gray-700 mb-2">
+                            SEO Title
+                        </label>
+                        <input type="text" 
+                               id="seo_title" 
+                               name="seo_title" 
+                               value="{{ provider.seo_title|default:'' }}"
+                               maxlength="60"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <p class="text-gray-500 text-xs mt-1">
+                            Recommended: 50-60 characters. Currently: <span id="seo_title_count">{{ provider.seo_title|length|default:0 }}</span>/60
+                        </p>
+                        {% if form.seo_title.errors %}
+                            <div class="text-red-600 text-sm mt-1">{{ form.seo_title.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Meta Description -->
+                    <div>
+                        <label for="meta_description" class="block text-sm font-medium text-gray-700 mb-2">
+                            Meta Description
+                        </label>
+                        <textarea id="meta_description" 
+                                  name="meta_description" 
+                                  rows="3"
+                                  maxlength="160"
+                                  class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">{{ provider.meta_description|default:'' }}</textarea>
+                        <p class="text-gray-500 text-xs mt-1">
+                            Recommended: 150-160 characters. Currently: <span id="meta_description_count">{{ provider.meta_description|length|default:0 }}</span>/160
+                        </p>
+                        {% if form.meta_description.errors %}
+                            <div class="text-red-600 text-sm mt-1">{{ form.meta_description.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Meta Keywords -->
+                    <div>
+                        <label for="meta_keywords" class="block text-sm font-medium text-gray-700 mb-2">
+                            Meta Keywords
+                        </label>
+                        <input type="text" 
+                               id="meta_keywords" 
+                               name="meta_keywords" 
+                               value="{{ provider.meta_keywords|default:'' }}"
+                               placeholder="keyword1, keyword2, keyword3"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <p class="text-gray-500 text-xs mt-1">
+                            Separate keywords with commas. Focus on 5-10 relevant keywords.
+                        </p>
+                        {% if form.meta_keywords.errors %}
+                            <div class="text-red-600 text-sm mt-1">{{ form.meta_keywords.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Google Analytics Card -->
+            <div class="border border-gray-300 rounded-lg p-6 bg-white shadow-sm">
+                <h3 class="font-semibold text-lg mb-4">??? Google Analytics</h3>
+                <p class="text-gray-600 mb-6">Track your website visitors and performance with Google Analytics.</p>
+                
+                <div class="space-y-4">
+                    <!-- Google Analytics Tracking ID -->
+                    <div>
+                        <label for="google_analytics_id" class="block text-sm font-medium text-gray-700 mb-2">
+                            Google Analytics Tracking ID
+                        </label>
+                        <input type="text" 
+                               id="google_analytics_id" 
+                               name="google_analytics_id" 
+                               value="{{ provider.google_analytics_id|default:'' }}"
+                               placeholder="G-XXXXXXXXXX or UA-XXXXXXXX-X"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <p class="text-gray-500 text-xs mt-1">
+                            Enter your Google Analytics Measurement ID (e.g., G-XXXXXXXXXX) or Universal Analytics ID (e.g., UA-XXXXXXXX-X)
+                        </p>
+                        {% if form.google_analytics_id.errors %}
+                            <div class="text-red-600 text-sm mt-1">{{ form.google_analytics_id.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Google Tag Manager -->
+                    <div>
+                        <label for="google_tag_manager_id" class="block text-sm font-medium text-gray-700 mb-2">
+                            Google Tag Manager ID (Optional)
+                        </label>
+                        <input type="text" 
+                               id="google_tag_manager_id" 
+                               name="google_tag_manager_id" 
+                               value="{{ provider.google_tag_manager_id|default:'' }}"
+                               placeholder="GTM-XXXXXXX"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <p class="text-gray-500 text-xs mt-1">
+                            Enter your Google Tag Manager Container ID (e.g., GTM-XXXXXXX)
+                        </p>
+                        {% if form.google_tag_manager_id.errors %}
+                            <div class="text-red-600 text-sm mt-1">{{ form.google_tag_manager_id.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional SEO Settings -->
+            <div class="border border-gray-300 rounded-lg p-6 bg-white shadow-sm">
+                <h3 class="font-semibold text-lg mb-4">??? Additional SEO Settings</h3>
+                
+                <div class="space-y-4">
+                    <!-- Canonical URL -->
+                    <div>
+                        <label for="canonical_url" class="block text-sm font-medium text-gray-700 mb-2">
+                            Canonical URL (Optional)
+                        </label>
+                        <input type="url" 
+                               id="canonical_url" 
+                               name="canonical_url" 
+                               value="{{ provider.canonical_url|default:'' }}"
+                               placeholder="https://yourdomain.com"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <p class="text-gray-500 text-xs mt-1">
+                            Specify the preferred URL for this page to avoid duplicate content issues.
+                        </p>
+                        {% if form.canonical_url.errors %}
+                            <div class="text-red-600 text-sm mt-1">{{ form.canonical_url.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Robots Meta Tag -->
+                    <div>
+                        <label for="robots_meta" class="block text-sm font-medium text-gray-700 mb-2">
+                            Robots Meta Tag
+                        </label>
+                        <select id="robots_meta" 
+                                name="robots_meta" 
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <option value="index, follow" {% if provider.robots_meta == 'index, follow' or not provider.robots_meta %}selected{% endif %}>index, follow (Recommended)</option>
+                            <option value="noindex, follow" {% if provider.robots_meta == 'noindex, follow' %}selected{% endif %}>noindex, follow</option>
+                            <option value="index, nofollow" {% if provider.robots_meta == 'index, nofollow' %}selected{% endif %}>index, nofollow</option>
+                            <option value="noindex, nofollow" {% if provider.robots_meta == 'noindex, nofollow' %}selected{% endif %}>noindex, nofollow</option>
+                        </select>
+                        <p class="text-gray-500 text-xs mt-1">
+                            Control how search engines should index and follow links on your page.
+                        </p>
+                        {% if form.robots_meta.errors %}
+                            <div class="text-red-600 text-sm mt-1">{{ form.robots_meta.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEO Preview -->
+            <div class="border border-gray-300 rounded-lg p-6 bg-white shadow-sm">
+                <h3 class="font-semibold text-lg mb-4">??? Search Preview</h3>
+                <p class="text-gray-600 mb-4">See how your page will appear in Google search results.</p>
+                
+                <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
+                    <div class="mb-2">
+                        <div class="text-blue-600 text-sm hover:underline cursor-pointer" id="preview-title">
+                            {{ provider.seo_title|default:provider.business_name|truncatechars:60 }}
+                        </div>
+                        <div class="text-green-700 text-sm" id="preview-url">
+                            {{ request.scheme }}://{{ request.get_host }}{% url 'appointments:public_booking' provider.unique_booking_url %}
+                        </div>
+                    </div>
+                    <div class="text-gray-600 text-sm" id="preview-description">
+                        {{ provider.meta_description|default:provider.description|truncatechars:160 }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Social & Legal Tab -->
+        <div id="social" class="tab-content hidden space-y-4">
+            <h2 class="text-xl font-bold text-gray-900 mb-4">Social Media & Legal Links</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Instagram -->
+                <div>
+                    {{ form.instagram_url.label_tag }}
+                    {{ form.instagram_url }}
+                    {% if form.instagram_url.errors %}
+                        <div class="text-red-600 text-sm mt-1">{{ form.instagram_url.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Facebook -->
+                <div>
+                    {{ form.facebook_url.label_tag }}
+                    {{ form.facebook_url }}
+                    {% if form.facebook_url.errors %}
+                        <div class="text-red-600 text-sm mt-1">{{ form.facebook_url.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Twitter -->
+                <div>
+                    {{ form.twitter_url.label_tag }}
+                    {{ form.twitter_url }}
+                    {% if form.twitter_url.errors %}
+                        <div class="text-red-600 text-sm mt-1">{{ form.twitter_url.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- LinkedIn -->
+                <div>
+                    {{ form.linkedin_url.label_tag }}
+                    {{ form.linkedin_url }}
+                    {% if form.linkedin_url.errors %}
+                        <div class="text-red-600 text-sm mt-1">{{ form.linkedin_url.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- YouTube -->
+                <div>
+                    {{ form.youtube_url.label_tag }}
+                    {{ form.youtube_url }}
+                    {% if form.youtube_url.errors %}
+                        <div class="text-red-600 text-sm mt-1">{{ form.youtube_url.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Legal Links Section -->
+            <hr class="my-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Legal Policy Links</h3>
+
+            <div class="grid grid-cols-1 gap-4">
+                <!-- Terms & Conditions -->
+                <div>
+                    {{ form.terms_conditions_url.label_tag }}
+                    {{ form.terms_conditions_url }}
+                    {% if form.terms_conditions_url.errors %}
+                        <div class="text-red-600 text-sm mt-1">{{ form.terms_conditions_url.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Privacy Policy -->
+                <div>
+                    {{ form.privacy_policy_url.label_tag }}
+                    {{ form.privacy_policy_url }}
+                    {% if form.privacy_policy_url.errors %}
+                        <div class="text-red-600 text-sm mt-1">{{ form.privacy_policy_url.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Cancellation Policy -->
+                <div>
+                    {{ form.cancellation_policy_url.label_tag }}
+                    {{ form.cancellation_policy_url }}
+                    {% if form.cancellation_policy_url.errors %}
+                        <div class="text-red-600 text-sm mt-1">{{ form.cancellation_policy_url.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Submit Buttons -->
+        <div class="flex gap-4 mt-8 pt-6 border-t border-gray-200">
+            <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                💾 Save Changes
+            </button>
+            <a href="{% url 'providers:dashboard' %}" class="px-6 py-2 bg-gray-300 text-gray-800 rounded-lg hover:bg-gray-400 transition">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+
+<style>
+    /* Utility classes */
+    .hidden { display: none !important; }
+    .block { display: block; }
+    
+    /* Tab content styling */
+    .tab-content {
+        display: none;
+    }
+    .tab-content.block {
+        display: block;
+    }
+    /* Form field styling for Tailwind + Bootstrap compatibility */
+    input[type="text"],
+    input[type="email"],
+    input[type="phone"],
+    input[type="url"],
+    input[type="number"],
+    textarea,
+    select {
+        @apply w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent;
+    }
+
+    textarea {
+        @apply resize-vertical min-h-24;
+    }
+
+    input[type="checkbox"] {
+        @apply w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500;
+    }
+
+    label {
+        @apply block text-sm font-medium text-gray-700 mb-2;
+    }
+</style>
+
+
+    {% endblock %}
+    <script>
+    // Ensure switchTab is globally available after all content
+    function switchTab(event, tabName) {
+        event.preventDefault();
+        // Hide all tab contents
+        const contents = document.querySelectorAll('.tab-content');
+        contents.forEach(content => content.classList.add('hidden'));
+        // Remove active class from all buttons
+        const buttons = document.querySelectorAll('.tab-button');
+        buttons.forEach(button => {
+            button.classList.remove('border-blue-500', 'text-blue-600');
+            button.classList.add('border-transparent', 'text-gray-600');
+            button.setAttribute('aria-selected', 'false');
+        });
+        // Show selected tab content
+        const selectedTab = document.getElementById(tabName);
+        if (selectedTab) {
+            selectedTab.classList.remove('hidden');
+            selectedTab.classList.add('block');
+        } else {
+            console.error('Tab element not found:', tabName);
+        }
+        // Add active class to clicked button
+        event.target.classList.add('border-blue-500', 'text-blue-600');
+        event.target.classList.remove('border-transparent', 'text-gray-600');
+        event.target.setAttribute('aria-selected', 'true');
+    }
+    </script>
+    
+    // Hero Color Picker functionality - Move to top level
+    (function() {
+        console.log('Hero color picker initializing...');
+        const colorPicker = document.getElementById('id_hero_color');
+        const hexInput = document.getElementById('hero-hex-input');
+        console.log('Color picker:', colorPicker);
+        console.log('Hex input:', hexInput);
+        const heroPreview = document.getElementById('hero-preview-box');
+        const previewHeroHeadline = document.getElementById('preview-heroheadline');
+        const previewHeroSectionHeadline = document.getElementById('preview-hero-section-headline');
+        const previewHeroSectionSubheadline = document.getElementById('preview-hero-section-subheadline');
+        const previewDescriptionText = document.getElementById('preview-description-text');
+
+        const heroHeadlineColorPicker = document.getElementById('id_heroheadline_color');
+        const heroHeadlineHexInput = document.getElementById('heroheadline-hex-input');
+        const heroSectionHeadlineColorPicker = document.getElementById('id_hero_section_headline_color');
+        const heroSectionHeadlineHexInput = document.getElementById('hero-section-headline-hex-input');
+        const heroSectionSubheadlineColorPicker = document.getElementById('id_hero_section_subheadline_color');
+        const heroSectionSubheadlineHexInput = document.getElementById('hero-section-subheadline-hex-input');
+        const descriptionColorPicker = document.getElementById('id_description_text_color');
+        const descriptionHexInput = document.getElementById('description-hex-input');
+
+        const presets = document.querySelectorAll('.color-preset');
+        const resetBtn = document.getElementById('reset-color');
+        const defaultColor = '#7c3aed';
+        
+        // Calculate brightness to determine text color
+        function getContrastColor(hexColor) {
+            const hex = hexColor.replace('#', '');
+            const r = parseInt(hex.substr(0, 2), 16);
+            const g = parseInt(hex.substr(2, 2), 16);
+            const b = parseInt(hex.substr(4, 2), 16);
+            const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+            return brightness > 128 ? '#1f2937' : '#ffffff';
+        }
+        
+        // Update preview with new color
+        function updatePreview(color) {
+            if (!heroPreview) return;
+
+            heroPreview.style.background = color;
+            // Ensure text colors reflect individual color pickers, not automatic contrast.
+            updateTextColors();
+
+            // Update button colors
+            if (previewBtn) {
+                if (textColor === '#ffffff') {
+                    previewBtn.style.background = 'rgba(255,255,255,0.95)';
+                    previewBtn.style.color = color;
+                } else {
+                    previewBtn.style.background = color;
+                    previewBtn.style.color = '#ffffff';
+                }
+            }
+            
+            // Update active preset
+            presets.forEach(p => {
+                if (p.dataset.color.toLowerCase() === color.toLowerCase()) {
+                    p.classList.add('border-gray-800');
+                    p.style.boxShadow = '0 0 0 2px white, 0 0 0 4px #1f2937';
+                } else {
+                    p.classList.remove('border-gray-800');
+                    p.style.boxShadow = 'none';
+                }
+            });
+        }
+
+        function updateTextColors() {
+            if (previewHeroHeadline && heroHeadlineColorPicker) {
+                previewHeroHeadline.style.color = heroHeadlineColorPicker.value;
+            }
+            if (previewHeroSectionHeadline && heroSectionHeadlineColorPicker) {
+                previewHeroSectionHeadline.style.color = heroSectionHeadlineColorPicker.value;
+            }
+            if (previewHeroSectionSubheadline && heroSectionSubheadlineColorPicker) {
+                previewHeroSectionSubheadline.style.color = heroSectionSubheadlineColorPicker.value;
+            }
+            if (previewDescriptionText && descriptionColorPicker) {
+                previewDescriptionText.style.color = descriptionColorPicker.value;
+            }
+        }
+        
+        // Color picker change
+        if (colorPicker) {
+            console.log('Adding color picker event listener...');
+            colorPicker.addEventListener('input', function() {
+                console.log('Color picker changed to:', this.value);
+                if (hexInput) hexInput.value = this.value;
+                updatePreview(this.value);
+            });
+        } else {
+            console.log('Color picker not found!');
+        }
+        
+        // Hex input change
+        if (hexInput) {
+            hexInput.addEventListener('input', function() {
+                let value = this.value;
+                if (!value.startsWith('#')) {
+                    value = '#' + value;
+                }
+                if (/^#[0-9A-Fa-f]{6}$/.test(value)) {
+                    if (colorPicker) colorPicker.value = value;
+                    updatePreview(value);
+                }
+            });
+        }
+
+        // Hero headline picker
+        if (heroHeadlineColorPicker) {
+            heroHeadlineColorPicker.addEventListener('input', function() {
+                if (heroHeadlineHexInput) heroHeadlineHexInput.value = this.value;
+                updateTextColors();
+            });
+        }
+        if (heroHeadlineHexInput) {
+            heroHeadlineHexInput.addEventListener('input', function() {
+                let value = this.value;
+                if (!value.startsWith('#')) {
+                    value = '#' + value;
+                }
+                if (/^#[0-9A-Fa-f]{6}$/.test(value)) {
+                    if (heroHeadlineColorPicker) heroHeadlineColorPicker.value = value;
+                    updateTextColors();
+                }
+            });
+        }
+
+        // Hero section headline picker
+        if (heroSectionHeadlineColorPicker) {
+            heroSectionHeadlineColorPicker.addEventListener('input', function() {
+                if (heroSectionHeadlineHexInput) heroSectionHeadlineHexInput.value = this.value;
+                updateTextColors();
+            });
+        }
+        if (heroSectionHeadlineHexInput) {
+            heroSectionHeadlineHexInput.addEventListener('input', function() {
+                let value = this.value;
+                if (!value.startsWith('#')) {
+                    value = '#' + value;
+                }
+                if (/^#[0-9A-Fa-f]{6}$/.test(value)) {
+                    if (heroSectionHeadlineColorPicker) heroSectionHeadlineColorPicker.value = value;
+                    updateTextColors();
+                }
+            });
+        }
+
+        // Hero section subheadline picker
+        if (heroSectionSubheadlineColorPicker) {
+            heroSectionSubheadlineColorPicker.addEventListener('input', function() {
+                if (heroSectionSubheadlineHexInput) heroSectionSubheadlineHexInput.value = this.value;
+                updateTextColors();
+            });
+        }
+        if (heroSectionSubheadlineHexInput) {
+            heroSectionSubheadlineHexInput.addEventListener('input', function() {
+                let value = this.value;
+                if (!value.startsWith('#')) {
+                    value = '#' + value;
+                }
+                if (/^#[0-9A-Fa-f]{6}$/.test(value)) {
+                    if (heroSectionSubheadlineColorPicker) heroSectionSubheadlineColorPicker.value = value;
+                    updateTextColors();
+                }
+            });
+        }
+
+        // Description text color picker
+        if (descriptionColorPicker) {
+            descriptionColorPicker.addEventListener('input', function() {
+                if (descriptionHexInput) descriptionHexInput.value = this.value;
+                updateTextColors();
+            });
+        }
+        if (descriptionHexInput) {
+            descriptionHexInput.addEventListener('input', function() {
+                let value = this.value;
+                if (!value.startsWith('#')) {
+                    value = '#' + value;
+                }
+                if (/^#[0-9A-Fa-f]{6}$/.test(value)) {
+                    if (descriptionColorPicker) descriptionColorPicker.value = value;
+                    updateTextColors();
+                }
+            });
+        }
+
+        // Preset click
+        console.log('Found presets:', presets.length);
+        presets.forEach((preset, index) => {
+            console.log(`Preset ${index}:`, preset.dataset.color);
+            preset.addEventListener('click', function(e) {
+                e.preventDefault();
+                const color = this.dataset.color;
+                console.log('Preset clicked, color:', color);
+                if (colorPicker) colorPicker.value = color;
+                if (hexInput) hexInput.value = color;
+                updatePreview(color);
+            });
+        });
+        
+        // Reset to default
+        if (resetBtn) {
+            resetBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (colorPicker) colorPicker.value = defaultColor;
+                if (hexInput) hexInput.value = defaultColor;
+                updatePreview(defaultColor);
+            });
+        }
+        
+        // Initialize preview with current color
+        const initialColor = colorPicker ? colorPicker.value : defaultColor;
+        updatePreview(initialColor);
+        updateTextColors();
+    })();
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        
+        // Dynamic formset management (disabled - team members use extra=3 FormSet pre-rendered forms)
+        
+        /* DISABLED: Add Team Member - using extra=3 pre-rendered forms instead
+        const addTeamBtn = document.getElementById('add-team-member-btn');
+        if (addTeamBtn) {
+            addTeamBtn.addEventListener('click', function() {
+                const formset = document.getElementById('team-formset');
+                const totalForms = document.getElementById('id_team_members-TOTAL_FORMS');
+                const formCount = parseInt(totalForms.value);
+                
+                const newForm = document.createElement('div');
+                newForm.className = 'team-form border border-gray-300 rounded-lg p-4 bg-white shadow-sm';
+                newForm.id = 'team-form-' + formCount;
+                newForm.innerHTML = `
+                    <input type="hidden" name="team_members-${formCount}-id" id="id_team_members-${formCount}-id">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-semibold text-lg">Team Member ${formCount + 1}</h3>
+                        <label class="flex items-center gap-2 text-red-600 cursor-pointer">
+                            <input type="checkbox" name="team_members-${formCount}-DELETE" id="id_team_members-${formCount}-DELETE">
+                            <span>Delete</span>
+                        </label>
+                    </div>
+                    <div class="mb-4 border border-gray-200 rounded-lg p-3 bg-gray-50">
+                        <h4 class="font-medium text-sm mb-2">📷 Photo</h4>
+                        <input type="file" name="team_members-${formCount}-photo" id="id_team_members-${formCount}-photo" accept="image/*" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Name</label>
+                            <input type="text" name="team_members-${formCount}-name" id="id_team_members-${formCount}-name" maxlength="100" class="w-full px-3 py-2 border border-gray-300 rounded-lg" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Position</label>
+                            <input type="text" name="team_members-${formCount}-position" id="id_team_members-${formCount}-position" maxlength="100" class="w-full px-3 py-2 border border-gray-300 rounded-lg" required>
+                        </div>
+                    </div>
+                    <div class="mb-4 border border-gray-200 rounded-lg p-3 bg-gray-50">
+                        <h4 class="font-medium text-sm mb-2">📞 Contact</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                                <input type="email" name="team_members-${formCount}-email" id="id_team_members-${formCount}-email" maxlength="254" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Phone</label>
+                                <input type="tel" name="team_members-${formCount}-phone" id="id_team_members-${formCount}-phone" maxlength="20" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Bio</label>
+                        <textarea name="team_members-${formCount}-bio" id="id_team_members-${formCount}-bio" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg"></textarea>
+                    </div>
+                    <div class="mt-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Specialties</label>
+                        <input type="text" name="team_members-${formCount}-specialties" id="id_team_members-${formCount}-specialties" maxlength="300" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        <p class="text-gray-600 text-sm mt-1">Comma-separated list of specialties</p>
+                    </div>
+                    <div class="mt-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Credentials</label>
+                        <input type="text" name="team_members-${formCount}-credentials" id="id_team_members-${formCount}-credentials" maxlength="300" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        <p class="text-gray-600 text-sm mt-1">Certifications, degrees, licenses, etc.</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Display Order</label>
+                            <input type="number" name="team_members-${formCount}-display_order" id="id_team_members-${formCount}-display_order" value="${formCount}" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                        </div>
+                        <div class="flex items-center gap-2 mt-6">
+                            <input type="checkbox" name="team_members-${formCount}-is_active" id="id_team_members-${formCount}-is_active" checked>
+                            <label for="id_team_members-${formCount}-is_active">Active</label>
+                        </div>
+                    </div>
+                `;
+                formset.appendChild(newForm);
+                totalForms.value = formCount + 1;
+            });
+        }
+        */
+        
+        // DISABLED: Add Testimonial - using extra=5 FormSet pre-rendered forms instead
+        /* DISABLED: Add Testimonial
+        const addTestimonialBtn = document.getElementById('add-testimonial-btn');
+        if (addTestimonialBtn) {
+            addTestimonialBtn.addEventListener('click', function() {
+                const formset = document.getElementById('testimonial-formset');
+                const totalForms = document.getElementById('id_testimonials-TOTAL_FORMS');
+                const formCount = parseInt(totalForms.value);
+                
+                const newForm = document.createElement('div');
+                newForm.className = 'testimonial-form border border-gray-300 rounded-lg p-4 bg-white shadow-sm';
+                newForm.id = 'testimonial-form-' + formCount;
+                newForm.innerHTML = `
+                    <input type="hidden" name="testimonials-${formCount}-id" id="id_testimonials-${formCount}-id">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="font-semibold text-lg">Testimonial ${formCount + 1}</h3>
+                        <label class="flex items-center gap-2 text-red-600 cursor-pointer">
+                            <input type="checkbox" name="testimonials-${formCount}-DELETE" id="id_testimonials-${formCount}-DELETE">
+                            <span>Delete</span>
+                        </label>
+                    </div>
+                    <div class="mb-4 border border-gray-200 rounded-lg p-3 bg-gray-50">
+                        <h4 class="font-medium text-sm mb-2">📷 Client Photo</h4>
+                        <input type="file" name="testimonials-${formCount}-client_photo" id="id_testimonials-${formCount}-client_photo" accept="image/*" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Client Name</label>
+                            <input type="text" name="testimonials-${formCount}-client_name" id="id_testimonials-${formCount}-client_name" maxlength="100" class="w-full px-3 py-2 border border-gray-300 rounded-lg" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Rating (1-5)</label>
+                            <select name="testimonials-${formCount}-rating" id="id_testimonials-${formCount}-rating" class="w-full px-3 py-2 border border-gray-300 rounded-lg">
+                                <option value="5">⭐⭐⭐⭐⭐ (5)</option>
+                                <option value="4">⭐⭐⭐⭐ (4)</option>
+                                <option value="3">⭐⭐⭐ (3)</option>
+                                <option value="2">⭐⭐ (2)</option>
+                                <option value="1">⭐ (1)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Testimonial Text</label>
+                        <textarea name="testimonials-${formCount}-testimonial_text" id="id_testimonials-${formCount}-testimonial_text" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-lg" required></textarea>
+                    </div>
+                    <div class="flex gap-6 mt-4">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" name="testimonials-${formCount}-is_featured" id="id_testimonials-${formCount}-is_featured">
+                            <span>Featured testimonial</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" name="testimonials-${formCount}-is_active" id="id_testimonials-${formCount}-is_active" checked>
+                            <span>Active</span>
+                        </label>
+                    </div>
+                `;
+                formset.appendChild(newForm);
+                totalForms.value = formCount + 1;
+            });
+        }
+        */
+        
+        // Template Selection functionality
+        const templateRadios = document.querySelectorAll('input[name="page_template"]');
+        const templateCards = document.querySelectorAll('.template-preview-card');
+        
+        templateRadios.forEach(radio => {
+            radio.addEventListener('change', function() {
+                // Remove selection styling from all cards
+                templateCards.forEach(card => {
+                    card.classList.remove('border-blue-500', 'bg-blue-50');
+                    card.classList.add('border-gray-300');
+                    const checkIcon = card.querySelector('svg');
+                    if (checkIcon) checkIcon.style.display = 'none';
+                    const circle = card.querySelector('.template-check-indicator');
+                    if (circle) {
+                        circle.style.borderColor = '#d1d5db';
+                        circle.style.backgroundColor = 'transparent';
+                    }
+                });
+                
+                // Add selection styling to selected card
+                const selectedLabel = this.closest('label');
+                if (selectedLabel) {
+                    const selectedCard = selectedLabel.querySelector('.template-preview-card');
+                    if (selectedCard) {
+                        selectedCard.classList.remove('border-gray-300');
+                        selectedCard.classList.add('border-blue-500', 'bg-blue-50');
+                        const checkIcon = selectedCard.querySelector('svg');
+                        if (checkIcon) checkIcon.style.display = 'block';
+                        const circle = selectedCard.querySelector('.template-check-indicator');
+                        if (circle) {
+                            circle.style.borderColor = '#3b82f6';
+                            circle.style.backgroundColor = '#3b82f6';
+                        }
+                    }
+                }
+            });
+        });
+        
+        // Color picker for theme color
+        const themeColorPicker = document.getElementById('id_primary_theme_color');
+        const themeHexInput = document.getElementById('theme-hex-input');
+        const themeColorPresets = document.querySelectorAll('.theme-color-preset');
+        
+        if (themeColorPicker) {
+            themeColorPicker.addEventListener('input', function() {
+                if (themeHexInput) themeHexInput.value = this.value;
+            });
+        }
+        
+        if (themeHexInput) {
+            themeHexInput.addEventListener('input', function() {
+                let value = this.value;
+                if (!value.startsWith('#')) value = '#' + value;
+                if (/^#[0-9A-Fa-f]{6}$/.test(value)) {
+                    if (themeColorPicker) themeColorPicker.value = value;
+                }
+            });
+        }
+        
+        themeColorPresets.forEach(preset => {
+            preset.addEventListener('click', function(e) {
+                e.preventDefault();
+                const color = this.dataset.color;
+                if (themeColorPicker) themeColorPicker.value = color;
+                if (themeHexInput) themeHexInput.value = color;
+            });
+        });
+
+        // Color picker for description text color
+        const descColorPicker = document.getElementById('id_description_text_color');
+        const descHexInput = document.getElementById('description-hex-input');
+        const descColorPresets = document.querySelectorAll('.desc-color-preset');
+        
+        console.log('Description color elements found:');
+        console.log('descColorPicker:', descColorPicker);
+        console.log('descHexInput:', descHexInput);
+        console.log('descColorPresets:', descColorPresets.length);
+        
+        if (descColorPicker) {
+            descColorPicker.addEventListener('input', function() {
+                if (descHexInput) descHexInput.value = this.value;
+            });
+        }
+        
+        if (descHexInput) {
+            descHexInput.addEventListener('input', function() {
+                let value = this.value;
+                if (!value.startsWith('#')) value = '#' + value;
+                if (/^#[0-9A-Fa-f]{6}$/.test(value)) {
+                    if (descColorPicker) descColorPicker.value = value;
+                }
+            });
+        }
+        
+        // Handle description color presets with better event handling
+        descColorPresets.forEach((preset, index) => {
+            console.log(`Setting up description preset ${index}:`, preset);
+            preset.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                const color = this.getAttribute('data-color');
+                console.log(`Description preset ${index} clicked:`, color);
+                
+                // Set color picker value
+                if (descColorPicker) {
+                    descColorPicker.value = color;
+                    console.log('Set descColorPicker to:', color);
+                    // Trigger change event
+                    descColorPicker.dispatchEvent(new Event('change', { bubbles: true }));
+                    descColorPicker.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+                
+                // Set hex input value
+                if (descHexInput) {
+                    descHexInput.value = color;
+                    console.log('Set descHexInput to:', color);
+                    descHexInput.dispatchEvent(new Event('change', { bubbles: true }));
+                    descHexInput.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+            });
+        });
+
+        // Handle business name color presets with better event handling
+        const nameColorPicker = document.getElementById('id_business_name_color');
+        const nameHexInput = document.getElementById('business-name-hex-input');
+        const nameColorPresets = document.querySelectorAll('.name-color-preset');
+        
+        console.log('Business name color elements found:');
+        console.log('nameColorPicker:', nameColorPicker);
+        console.log('nameHexInput:', nameHexInput);
+        console.log('nameColorPresets:', nameColorPresets.length);
+        
+        // Color picker for business name color
+        if (nameColorPicker) {
+            nameColorPicker.addEventListener('input', function() {
+                if (nameHexInput) nameHexInput.value = this.value;
+            });
+        }
+        
+        if (nameHexInput) {
+            nameHexInput.addEventListener('input', function() {
+                let value = this.value;
+                if (!value.startsWith('#')) value = '#' + value;
+                if (/^#[0-9A-Fa-f]{6}$/.test(value)) {
+                    if (nameColorPicker) nameColorPicker.value = value;
+                }
+            });
+        }
+        
+        nameColorPresets.forEach((preset, index) => {
+            console.log(`Setting up business name preset ${index}:`, preset);
+            preset.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                const color = this.getAttribute('data-color');
+                console.log(`Business name preset ${index} clicked:`, color);
+                
+                // Set color picker value
+                if (nameColorPicker) {
+                    nameColorPicker.value = color;
+                    console.log('Set nameColorPicker to:', color);
+                    // Trigger change event
+                    nameColorPicker.dispatchEvent(new Event('change', { bubbles: true }));
+                    nameColorPicker.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+                
+                // Set hex input value
+                if (nameHexInput) {
+                    nameHexInput.value = color;
+                    console.log('Set nameHexInput to:', color);
+                    nameHexInput.dispatchEvent(new Event('change', { bubbles: true }));
+                    nameHexInput.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+            });
+        });
+    });
+</script>
+
+<!-- Standalone Color Preset Script -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Standalone color preset script starting...');
+    
+    // Description Text Color Presets
+    const descColorPicker = document.getElementById('id_description_text_color');
+    const descHexInput = document.getElementById('description-hex-input');
+    const descColorPresets = document.querySelectorAll('.desc-color-preset');
+    
+    console.log('Description color elements found:');
+    console.log('descColorPicker:', descColorPicker);
+    console.log('descHexInput:', descHexInput);
+    console.log('descColorPresets:', descColorPresets.length);
+    
+    // Setup description color presets
+    descColorPresets.forEach((preset, index) => {
+        preset.addEventListener('click', function() {
+            const color = this.getAttribute('data-color');
+            console.log(`Description preset ${index} clicked:`, color);
+            
+            if (descColorPicker) {
+                descColorPicker.value = color;
+                console.log('Set descColorPicker to:', color);
+            }
+            
+            if (descHexInput) {
+                descHexInput.value = color;
+                console.log('Set descHexInput to:', color);
+            }
+        });
+    });
+    
+    // Business Name Color Presets
+    const nameColorPicker = document.getElementById('id_business_name_color');
+    const nameHexInput = document.getElementById('business-name-hex-input');
+    const nameColorPresets = document.querySelectorAll('.name-color-preset');
+    
+    console.log('Business name color elements found:');
+    console.log('nameColorPicker:', nameColorPicker);
+    console.log('nameHexInput:', nameHexInput);
+    console.log('nameColorPresets:', nameColorPresets.length);
+    
+    // Setup business name color presets
+    nameColorPresets.forEach((preset, index) => {
+        preset.addEventListener('click', function() {
+            const color = this.getAttribute('data-color');
+            console.log(`Business name preset ${index} clicked:`, color);
+            
+            if (nameColorPicker) {
+                nameColorPicker.value = color;
+                console.log('Set nameColorPicker to:', color);
+            }
+            
+            if (nameHexInput) {
+                nameHexInput.value = color;
+                console.log('Set nameHexInput to:', color);
+            }
+        });
+    });
+    
+    // Theme Color Presets
+    const themeColorPicker = document.getElementById('id_primary_theme_color');
+    const themeHexInput = document.getElementById('theme-hex-input');
+    const themeColorPresets = document.querySelectorAll('.theme-color-preset');
+    
+    console.log('Theme color elements found:');
+    console.log('themeColorPicker:', themeColorPicker);
+    console.log('themeHexInput:', themeHexInput);
+    console.log('themeColorPresets:', themeColorPresets.length);
+    
+    // Setup theme color presets
+    themeColorPresets.forEach((preset, index) => {
+        preset.addEventListener('click', function() {
+            const color = this.getAttribute('data-color');
+            console.log(`Theme preset ${index} clicked:`, color);
+            
+            if (themeColorPicker) {
+                themeColorPicker.value = color;
+                console.log('Set themeColorPicker to:', color);
+            }
+            
+            if (themeHexInput) {
+                themeHexInput.value = color;
+                console.log('Set themeHexInput to:', color);
+            }
+        });
+    });
+});
+</script>
+
+<!-- Simple Hero Color Picker Script -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Simple hero color picker starting...');
+    
+    const colorPicker = document.getElementById('id_hero_color');
+    const hexInput = document.getElementById('hero-hex-input');
+    const nameColorPicker = document.getElementById('id_business_name_color');
+    const nameHexInput = document.getElementById('business-name-hex-input');
+    const descColorPicker = document.getElementById('id_description_text_color');
+    const descHexInput = document.getElementById('description-hex-input');
+    const presets = document.querySelectorAll('.color-preset');
+    const previewBox = document.getElementById('hero-preview-box');
+    const previewBusinessName = document.getElementById('preview-business-name');
+    const previewDescriptionText = document.getElementById('preview-description-text');
+
+    function applyLivePreview() {
+        if (previewBox && colorPicker) previewBox.style.background = colorPicker.value;
+        if (previewBusinessName && nameColorPicker) previewBusinessName.style.color = nameColorPicker.value;
+        if (previewDescriptionText && descColorPicker) previewDescriptionText.style.color = descColorPicker.value;
+    }
+
+    console.log('Color picker:', colorPicker);
+    console.log('Hex input:', hexInput);
+    console.log('Name color picker:', nameColorPicker);
+    console.log('Desc color picker:', descColorPicker);
+    console.log('Found presets:', presets.length);
+
+    // Color picker change
+    if (colorPicker) {
+        colorPicker.addEventListener('input', function() {
+            console.log('Color changed to:', this.value);
+            if (hexInput) hexInput.value = this.value;
+            applyLivePreview();
+        });
+    }
+
+    if (nameColorPicker) {
+        nameColorPicker.addEventListener('input', function() {
+            console.log('Business name color changed to:', this.value);
+            if (nameHexInput) nameHexInput.value = this.value;
+            applyLivePreview();
+        });
+    }
+
+    if (descColorPicker) {
+        descColorPicker.addEventListener('input', function() {
+            console.log('Description text color changed to:', this.value);
+            if (descHexInput) descHexInput.value = this.value;
+            applyLivePreview();
+        });
+    }
+
+    // Hex input change
+    if (hexInput) {
+        hexInput.addEventListener('input', function() {
+            console.log('Hex input changed to:', this.value);
+            let value = this.value;
+            if (!value.startsWith('#')) value = '#' + value;
+            if (/^#[0-9A-Fa-f]{6}$/.test(value)) {
+                if (colorPicker) colorPicker.value = value;
+                applyLivePreview();
+            }
+        });
+    }
+
+    if (nameHexInput) {
+        nameHexInput.addEventListener('input', function() {
+            console.log('Name hex input changed to:', this.value);
+            let value = this.value;
+            if (!value.startsWith('#')) value = '#' + value;
+            if (/^#[0-9A-Fa-f]{6}$/.test(value)) {
+                if (nameColorPicker) nameColorPicker.value = value;
+                applyLivePreview();
+            }
+        });
+    }
+
+    if (descHexInput) {
+        descHexInput.addEventListener('input', function() {
+            console.log('Desc hex input changed to:', this.value);
+            let value = this.value;
+            if (!value.startsWith('#')) value = '#' + value;
+            if (/^#[0-9A-Fa-f]{6}$/.test(value)) {
+                if (descColorPicker) descColorPicker.value = value;
+                applyLivePreview();
+            }
+        });
+    }
+
+    // Preset clicks
+    presets.forEach((preset, index) => {
+        console.log(`Preset ${index}:`, preset.dataset.color);
+        preset.addEventListener('click', function(e) {
+            e.preventDefault();
+            const color = this.dataset.color;
+            console.log('Preset clicked:', color);
+            if (colorPicker) colorPicker.value = color;
+            if (hexInput) hexInput.value = color;
+            applyLivePreview();
+        });
+    });
+
+    applyLivePreview();
+});
+
+// SEO Meta Functionality
+document.addEventListener('DOMContentLoaded', function() {
+    // Character counters
+    const seoTitle = document.getElementById('seo_title');
+    const metaDescription = document.getElementById('meta_description');
+    const seoTitleCount = document.getElementById('seo_title_count');
+    const metaDescriptionCount = document.getElementById('meta_description_count');
+    
+    // Preview elements
+    const previewTitle = document.getElementById('preview-title');
+    const previewDescription = document.getElementById('preview-description');
+    
+    // Update character counter
+    function updateCharCount(input, counter, max) {
+        if (input && counter) {
+            const length = input.value.length;
+            counter.textContent = length;
+            
+            // Change color based on length
+            if (length > max * 0.9) {
+                counter.style.color = '#dc2626'; // Red
+            } else if (length > max * 0.8) {
+                counter.style.color = '#f59e0b'; // Orange
+            } else {
+                counter.style.color = '#6b7280'; // Gray
+            }
+        }
+    }
+    
+    // Update search preview
+    function updateSearchPreview() {
+        if (seoTitle && previewTitle) {
+            const title = seoTitle.value.trim();
+            previewTitle.textContent = title || '{{ provider.business_name|truncatechars:60 }}';
+        }
+        
+        if (metaDescription && previewDescription) {
+            const description = metaDescription.value.trim();
+            previewDescription.textContent = description || '{{ provider.description|truncatechars:160 }}';
+        }
+    }
+    
+    // Event listeners for character counters
+    if (seoTitle) {
+        seoTitle.addEventListener('input', function() {
+            updateCharCount(this, seoTitleCount, 60);
+            updateSearchPreview();
+        });
+        // Initialize counter
+        updateCharCount(seoTitle, seoTitleCount, 60);
+    }
+    
+    if (metaDescription) {
+        metaDescription.addEventListener('input', function() {
+            updateCharCount(this, metaDescriptionCount, 160);
+            updateSearchPreview();
+        });
+        // Initialize counter
+        updateCharCount(metaDescription, metaDescriptionCount, 160);
+    }
+    
+    // Initialize preview
+    updateSearchPreview();
+});
+ </script>

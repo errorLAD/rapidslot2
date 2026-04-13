@@ -1,0 +1,1367 @@
+{% load static %}
+{% load plan_tags %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if provider.seo_title %}{{ provider.seo_title }}{% else %}{{ provider.business_name }}{% endif %} - Premium Booking</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'subscriptions/css/subscriptions.css' %}">
+
+    {% if provider.logo %}
+    <link rel="icon" type="image/x-icon" href="{{ provider.logo.url }}">
+    {% else %}
+    <link rel="icon" type="image/x-icon" href="{% static 'images/default-favicon.ico' %}">
+    {% endif %}
+
+    <meta name="description" content="{% if provider.meta_description %}{{ provider.meta_description }}{% else %}{{ provider.description|truncatewords:30 }}{% endif %}">
+    <meta name="keywords" content="{% if provider.meta_keywords %}{{ provider.meta_keywords }}{% else %}appointment booking, online scheduling, service booking{% endif %}">
+    {% if provider.canonical_url %}<link rel="canonical" href="{{ provider.canonical_url }}">{% endif %}
+    <meta name="robots" content="{{ provider.robots_meta|default:'index, follow' }}">
+
+    <meta property="og:title" content="{% if provider.seo_title %}{{ provider.seo_title }}{% else %}{{ provider.business_name }}{% endif %}">
+    <meta property="og:description" content="{% if provider.meta_description %}{{ provider.meta_description }}{% else %}{{ provider.description|truncatewords:30 }}{% endif %}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ request.build_absolute_uri }}">
+    {% if provider.profile_image %}<meta property="og:image" content="{{ request.build_absolute_uri }}{{ provider.profile_image.url }}">{% endif %}
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{% if provider.seo_title %}{{ provider.seo_title }}{% else %}{{ provider.business_name }}{% endif %}">
+    <meta name="twitter:description" content="{% if provider.meta_description %}{{ provider.meta_description }}{% else %}{{ provider.description|truncatewords:30 }}{% endif %}">
+    {% if provider.profile_image %}<meta name="twitter:image" content="{{ request.build_absolute_uri }}{{ provider.profile_image.url }}">{% endif %}
+
+    {% if provider.google_analytics_id %}
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ provider.google_analytics_id }}"></script>
+    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{ provider.google_analytics_id }}');</script>
+    {% endif %}
+
+    {% if provider.google_tag_manager_id %}
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','{{ provider.google_tag_manager_id }}');</script>
+    {% endif %}
+
+    <style>
+        :root {
+            --primary: {{ provider.primary_theme_color|default:'#6366f1' }};
+            --hero-bg: {{ provider.hero_color|default:'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)' }};
+            --heroheadline-color: {{ provider.heroheadline_color|default:provider.business_name_color|default:'#ffffff' }};
+            --hero-section-headline-color: {{ provider.hero_section_headline_color|default:provider.description_text_color|default:'#ffffff' }};
+            --hero-section-subheadline-color: {{ provider.hero_section_subheadline_color|default:provider.description_text_color|default:'#ffffff' }};
+            --description-text-color: {{ provider.description_text_color|default:'#64748b' }};
+            --accent: #f43f5e;
+            --text-main: #0f172a;
+            --text-muted: var(--description-text-color);
+            --surface: #ffffff;
+            --surface-alt: #f8fafc;
+            --border: #e2e8f0;
+            --radius-sm: 12px;
+            --radius-md: 20px;
+            --radius-lg: 32px;
+            --radius-xl: 48px;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--surface);
+            color: var(--text-main);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .text-muted { color: var(--description-text-color) !important; }
+
+        /* ───── NAVBAR ───── */
+        .navbar-custom {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 0;
+            transition: all 0.3s ease;
+        }
+
+        .navbar-custom.scrolled {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+        }
+
+        .navbar-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .navbar-brand-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .navbar-logo {
+            height: 38px;
+            width: auto;
+            max-width: 140px;
+            object-fit: contain;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: nowrap;
+        }
+
+        .nav-link-item {
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: var(--text-main);
+            padding: 8px 14px;
+            border-radius: var(--radius-sm);
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .nav-link-item:hover { background: var(--surface-alt); }
+
+        .nav-link-primary {
+            background: var(--primary);
+            color: #fff !important;
+            font-weight: 600;
+            padding: 9px 20px;
+            border-radius: 50px;
+        }
+
+        .nav-link-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+
+        .nav-link-signup {
+            background: var(--primary);
+            color: #fff !important;
+            font-weight: 600;
+            padding: 9px 20px;
+            border-radius: 50px;
+        }
+
+        /* Mobile hamburger */
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 6px;
+        }
+
+        .hamburger span {
+            display: block;
+            width: 24px;
+            height: 2px;
+            background: var(--text-main);
+            border-radius: 2px;
+            transition: all 0.3s;
+        }
+
+        .mobile-menu {
+            display: none;
+            position: fixed;
+            top: 70px;
+            left: 12px;
+            right: 12px;
+            background: var(--surface);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            padding: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+            z-index: 999;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .mobile-menu.open { display: flex; }
+
+        .mobile-menu a {
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 500;
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+            transition: background 0.2s;
+        }
+
+        .mobile-menu a:hover { background: var(--surface-alt); }
+
+        .mobile-menu .m-book {
+            background: var(--primary);
+            color: #fff !important;
+            text-align: center;
+            font-weight: 700;
+            margin-top: 8px;
+        }
+
+        /* ───── HERO ───── */
+        .hero {
+            background: var(--hero-bg);
+            min-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            padding: 120px 24px 80px;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(99,102,241,0.15) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 5;
+            max-width: 860px;
+            width: 100%;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: rgba(255,255,255,0.9);
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 7px 16px;
+            border-radius: 50px;
+            margin-bottom: 28px;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .hero-badge::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: var(--primary);
+            border-radius: 50%;
+        }
+
+        .hero-title {
+            font-size: clamp(2rem, 5.5vw, 3.8rem);
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -0.03em;
+            margin-bottom: 20px;
+            color: var(--heroheadline-color);
+            word-break: break-word;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1rem, 2.5vw, 1.25rem);
+            font-weight: 500;
+            color: var(--hero-section-headline-color);
+            margin-bottom: 12px;
+            opacity: 0.9;
+        }
+
+        .hero-subheadline {
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            font-weight: 400;
+            color: var(--hero-section-subheadline-color);
+            margin-bottom: 16px;
+            opacity: 0.85;
+        }
+
+        .hero-description {
+            font-size: clamp(0.95rem, 2vw, 1.15rem);
+            line-height: 1.7;
+            color: {{ provider.description_text_color|default:'rgba(255,255,255,0.75)' }};
+            max-width: 640px;
+            margin: 0 auto 40px;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-hero-primary {
+            background: var(--primary);
+            color: #fff;
+            font-weight: 700;
+            font-size: 1rem;
+            padding: 16px 40px;
+            border-radius: 50px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+        }
+
+        .btn-hero-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 40px rgba(0,0,0,0.3);
+            filter: brightness(1.08);
+            color: #fff;
+        }
+
+        .btn-hero-secondary {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.25);
+            color: #fff;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 15px 32px;
+            border-radius: 50px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            backdrop-filter: blur(8px);
+        }
+
+        .btn-hero-secondary:hover {
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        /* Wave */
+        .wave-wrapper {
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            line-height: 0;
+            z-index: 10;
+        }
+
+        .wave-wrapper svg {
+            display: block;
+            width: 100%;
+            height: 100px;
+        }
+
+        /* ───── SECTION BASE ───── */
+        .section-wrap {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 80px 24px;
+        }
+
+        .section-label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--primary);
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .section-title {
+            font-size: clamp(1.6rem, 4vw, 2.6rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-main);
+            margin-bottom: 14px;
+            line-height: 1.2;
+        }
+
+        .section-subtitle {
+            font-size: 1.05rem;
+            color: var(--text-muted);
+            max-width: 560px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* ───── GALLERY ───── */
+        .gallery-section { background: var(--surface); padding: 40px 24px 80px; }
+
+        #fullCarousel {
+            height: 560px;
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            box-shadow: 0 32px 80px rgba(0,0,0,0.12);
+        }
+
+        .carousel-item img {
+            object-fit: cover;
+            width: 100%;
+            height: 100%;
+        }
+
+        .custom-caption {
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(12px);
+            color: #0f172a;
+            border-left: 4px solid var(--primary);
+            padding: 16px 22px;
+            border-radius: var(--radius-sm);
+            left: 32px !important;
+            bottom: 32px !important;
+            right: auto !important;
+            text-align: left !important;
+            max-width: 320px;
+        }
+
+        /* ───── SERVICES ───── */
+        .services-bg { background: var(--surface-alt); }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 24px;
+            margin-top: 56px;
+        }
+
+        .service-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 36px;
+            transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--primary);
+            transform: scaleX(0);
+            transition: transform 0.3s;
+        }
+
+        .service-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 24px 64px rgba(0,0,0,0.08);
+            border-color: rgba(99,102,241,0.2);
+        }
+
+        .service-card:hover::before { transform: scaleX(1); }
+
+        .service-icon {
+            width: 52px;
+            height: 52px;
+            background: rgba(99,102,241,0.08);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+
+        .service-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 10px;
+        }
+
+        .service-desc {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.65;
+            margin-bottom: 24px;
+        }
+
+        .service-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .service-price {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .service-duration {
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            padding: 5px 14px;
+            border-radius: 50px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        /* ───── BOOKING ───── */
+        .booking-wrap {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 48px;
+            box-shadow: 0 32px 80px rgba(0,0,0,0.06);
+        }
+
+        /* ───── TEAM ───── */
+        .team-section { background: var(--surface-alt); }
+
+        .scroll-track {
+            display: flex;
+            gap: 24px;
+            overflow-x: auto;
+            padding: 8px 4px 24px;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            scroll-snap-type: x mandatory;
+        }
+
+        .scroll-track::-webkit-scrollbar { display: none; }
+
+        .team-card {
+            min-width: 280px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 32px 24px;
+            text-align: center;
+            scroll-snap-align: start;
+            flex-shrink: 0;
+            transition: all 0.3s;
+        }
+
+        .team-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 48px rgba(0,0,0,0.08);
+        }
+
+        .team-avatar {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--surface);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+            margin: 0 auto 18px;
+            display: block;
+        }
+
+        .team-avatar-placeholder {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #818cf8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 18px;
+            color: white;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .team-name {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 5px;
+        }
+
+        .team-role {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .team-bio {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* ───── TESTIMONIALS ───── */
+        .testi-card {
+            min-width: 300px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 32px 28px;
+            scroll-snap-align: start;
+            flex-shrink: 0;
+            transition: all 0.3s;
+        }
+
+        .testi-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 48px rgba(0,0,0,0.08);
+        }
+
+        .testi-avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 16px;
+        }
+
+        .testi-avatar-placeholder {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #818cf8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 16px;
+        }
+
+        .testi-stars { color: #f59e0b; font-size: 1rem; margin-bottom: 14px; letter-spacing: 2px; }
+
+        .testi-text {
+            font-size: 0.92rem;
+            line-height: 1.7;
+            color: var(--text-muted);
+            font-style: italic;
+            margin-bottom: 18px;
+        }
+
+        .testi-name {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        /* Scroll nav buttons */
+        .scroll-nav {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-bottom: 16px;
+        }
+
+        .scroll-btn {
+            width: 40px;
+            height: 40px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        .scroll-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+        /* ───── ABOUT ───── */
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .about-visual {
+            background: linear-gradient(135deg, var(--primary) 0%, #818cf8 100%);
+            border-radius: var(--radius-xl);
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 5rem;
+        }
+
+        .about-text-block { display: flex; flex-direction: column; gap: 20px; }
+
+        .about-desc, .about-mission, .about-vision {
+            font-size: 1rem;
+            line-height: 1.75;
+            color: var(--description-text-color);
+        }
+
+        .about-mission-box, .about-vision-box {
+            background: var(--surface-alt);
+            border-radius: var(--radius-md);
+            padding: 20px 24px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .about-box-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        /* ───── CONTACT ───── */
+        .contact-bg { background: var(--surface-alt); }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+            margin-top: 56px;
+        }
+
+        .contact-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 36px 28px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .contact-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 48px rgba(0,0,0,0.07);
+        }
+
+        .contact-icon {
+            width: 56px;
+            height: 56px;
+            background: rgba(99,102,241,0.1);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin: 0 auto 20px;
+        }
+
+        .contact-card h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 14px;
+        }
+
+        .contact-card p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.7;
+            margin-bottom: 6px;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 8px;
+        }
+
+        .social-link {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            font-size: 1rem;
+            font-weight: 700;
+            transition: all 0.2s;
+        }
+
+        .social-link:hover { transform: translateY(-2px) scale(1.08); }
+
+        /* ───── LEGAL ───── */
+        .legal-btns {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 48px;
+        }
+
+        .btn-legal {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 13px 24px;
+            border-radius: 50px;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .btn-legal:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        /* ───── FOOTER ───── */
+        footer {
+            background: var(--text-main);
+            color: rgba(255,255,255,0.7);
+            padding: 60px 24px 40px;
+            text-align: center;
+        }
+
+        .footer-logo { font-size: 1.4rem; font-weight: 800; color: white; margin-bottom: 8px; }
+
+        .footer-location { font-size: 0.9rem; margin-bottom: 24px; }
+
+        .footer-copy { font-size: 0.82rem; color: rgba(255,255,255,0.4); }
+
+        /* ───── DIVIDER ───── */
+        .section-divider {
+            height: 1px;
+            background: var(--border);
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        /* ───── RESPONSIVE ───── */
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .hamburger { display: flex; }
+
+            .hero { min-height: 90vh; padding: 100px 20px 60px; }
+            .hero-title { font-size: clamp(1.8rem, 8vw, 2.6rem); }
+            .btn-hero-primary, .btn-hero-secondary { padding: 14px 28px; font-size: 0.95rem; }
+
+            #fullCarousel { height: 300px; border-radius: var(--radius-md); }
+            .custom-caption { left: 16px !important; bottom: 16px !important; padding: 12px 16px; max-width: 220px; }
+
+            .services-grid { grid-template-columns: 1fr; gap: 16px; }
+            .service-card { padding: 24px; }
+
+            .booking-wrap { padding: 24px; border-radius: var(--radius-lg); }
+
+            .about-grid { grid-template-columns: 1fr; gap: 32px; }
+            .about-visual { display: none; }
+
+            .contact-grid { grid-template-columns: 1fr; gap: 16px; }
+            .contact-card { padding: 28px 20px; }
+
+            .section-wrap { padding: 56px 20px; }
+
+            .scroll-nav { justify-content: center; }
+        }
+
+        @media (max-width: 480px) {
+            .hero-actions { flex-direction: column; align-items: center; }
+            .btn-hero-primary, .btn-hero-secondary { width: 100%; justify-content: center; max-width: 300px; }
+            .legal-btns { flex-direction: column; align-items: center; }
+            .btn-legal { width: 100%; max-width: 280px; justify-content: center; }
+        }
+
+        /* ───── SMOOTH SCROLL ───── */
+        html { scroll-behavior: smooth; }
+
+        /* Scroll fade-in animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body>
+
+<!-- ═══ NAVBAR ═══ -->
+<nav class="navbar-custom" id="mainNav">
+    <div class="navbar-inner">
+        <a href="#" class="navbar-brand-link">
+            {% if provider.logo %}
+                <img src="{{ provider.logo.url }}" alt="{{ provider.business_name }}" class="navbar-logo">
+            {% else %}
+                <span style="font-size:1.2rem; font-weight:800; color:var(--text-main);">{{ provider.business_name }}</span>
+            {% endif %}
+        </a>
+
+        <div class="nav-links">
+            {% if provider.enable_services_section and services %}
+            <a href="#services" class="nav-link-item">Services</a>
+            {% endif %}
+            {% if team_members %}
+            <a href="#team" class="nav-link-item">Team</a>
+            {% endif %}
+            <a href="#about" class="nav-link-item">About</a>
+            <a href="#contact" class="nav-link-item">Contact</a>
+
+            {% if user.is_authenticated %}
+                <a href="{% url 'appointments:my_appointments' %}" class="nav-link-item">My Appointments</a>
+                <a href="{% url 'accounts:logout' %}" class="nav-link-item" style="color:#ef4444;">Logout</a>
+            {% else %}
+                <a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}" class="nav-link-item">Login</a>
+                <a href="{% url 'accounts:register_client' %}" class="nav-link-signup">Sign Up</a>
+            {% endif %}
+
+            {% if provider.enable_appointment_booking and services %}
+            <a href="#booking" class="nav-link-primary" style="margin-left:4px;">Book Now</a>
+            {% endif %}
+        </div>
+
+        <button class="hamburger" id="hamburgerBtn" aria-label="Menu">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+    {% if provider.enable_services_section and services %}
+    <a href="#services">Services</a>
+    {% endif %}
+    {% if team_members %}
+    <a href="#team">Team</a>
+    {% endif %}
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+
+    {% if user.is_authenticated %}
+        <a href="{% url 'appointments:my_appointments' %}">📅 My Appointments</a>
+        <a href="{% url 'accounts:logout' %}" style="color:#ef4444;">Logout</a>
+    {% else %}
+        <a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">Login</a>
+        <a href="{% url 'accounts:register_client' %}">Sign Up</a>
+    {% endif %}
+
+    {% if provider.enable_appointment_booking and services %}
+    <a href="#booking" class="m-book">Book an Appointment →</a>
+    {% endif %}
+</div>
+
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+    <div class="hero-content">
+        <div class="hero-badge">{{ provider.business_name }}</div>
+
+        <h1 class="hero-title">
+            {% if provider.heroheadline %}
+                {{ provider.heroheadline }}
+            {% elif provider.hero_section_headline %}
+                {{ provider.hero_section_headline }}
+            {% else %}
+                <span style="opacity:0.5;">Set a hero headline in profile</span>
+            {% endif %}
+        </h1>
+
+        {% if provider.hero_section_headline %}
+        <p class="hero-subtitle">{{ provider.hero_section_headline }}</p>
+        {% endif %}
+
+        {% if provider.hero_section_subheadline %}
+        <p class="hero-subheadline">{{ provider.hero_section_subheadline }}</p>
+        {% endif %}
+
+        <p class="hero-description">{{ provider.description }}</p>
+
+        <div class="hero-actions">
+            {% if provider.enable_appointment_booking and services %}
+            <a href="#booking" class="btn-hero-primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                Schedule Appointment
+            </a>
+            {% endif %}
+            {% if provider.enable_services_section and services %}
+            <a href="#services" class="btn-hero-secondary">
+                View Services
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="wave-wrapper">
+        <svg viewBox="0 0 1440 160" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="80" cy="80" r="90" fill="rgba(99,102,241,0.10)" class="bubble b1"/>
+            <circle cx="320" cy="130" r="50" fill="rgba(255,255,255,0.05)" class="bubble b2"/>
+            <circle cx="580" cy="100" r="70" fill="rgba(99,102,241,0.08)" class="bubble b3"/>
+            <circle cx="860" cy="120" r="55" fill="rgba(255,255,255,0.06)" class="bubble b4"/>
+            <circle cx="1120" cy="90" r="80" fill="rgba(99,102,241,0.09)" class="bubble b5"/>
+            <circle cx="1380" cy="110" r="65" fill="rgba(255,255,255,0.05)" class="bubble b6"/>
+            <path d="M0,100 Q180,55 360,95 Q540,135 720,80 Q900,30 1080,80 Q1260,130 1440,90 L1440,160 L0,160Z" fill="rgba(255,255,255,0.08)"/>
+            <path d="M0,125 Q360,88 720,118 Q1080,148 1440,115 L1440,160 L0,160Z" fill="#ffffff"/>
+        </svg>
+    </div>
+
+    <style>
+        .bubble { animation: floatBubble 6s ease-in-out infinite; }
+        .b1 { animation-duration: 7s; animation-delay: 0s; }
+        .b2 { animation-duration: 5.5s; animation-delay: 1s; }
+        .b3 { animation-duration: 8s; animation-delay: 0.5s; }
+        .b4 { animation-duration: 6.5s; animation-delay: 1.8s; }
+        .b5 { animation-duration: 7.5s; animation-delay: 0.3s; }
+        .b6 { animation-duration: 5s; animation-delay: 2s; }
+        @keyframes floatBubble {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-12px); }
+        }
+    </style>
+</section>
+
+
+<!-- ═══ GALLERY ═══ -->
+{% if hero_images %}
+<section class="gallery-section reveal">
+    <div style="max-width:1280px; margin:0 auto; padding:0 24px;">
+        <div style="margin-bottom:36px;">
+            <span class="section-label">Portfolio</span>
+            <h2 class="section-title">Our Work in Action</h2>
+        </div>
+        <div id="fullCarousel" class="carousel slide" data-bs-ride="carousel">
+            <div class="carousel-inner h-100">
+                {% for img in hero_images %}
+                <div class="carousel-item h-100 {% if forloop.first %}active{% endif %}">
+                    <img src="{{ img.image.url }}" alt="{{ img.caption|default:'Gallery image' }}" style="object-fit:cover; width:100%; height:100%;">
+                    <div class="carousel-caption custom-caption">
+                        <p style="font-weight:700; color:#0f172a; font-size:0.95rem; margin:0;">{{ img.caption|default:"Premium Quality Results" }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#fullCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon"></span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#fullCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon"></span>
+            </button>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+
+<!-- ═══ SERVICES ═══ -->
+{% if provider.enable_services_section and services %}
+<section id="services" class="services-bg">
+    <div class="section-wrap reveal">
+        <div style="text-align:center;">
+            <span class="section-label">What We Offer</span>
+            <h2 class="section-title">Our Services</h2>
+            <p class="section-subtitle">Professional solutions tailored just for you.</p>
+        </div>
+        <div class="services-grid">
+            {% for service in services %}
+            <div class="service-card">
+                <div class="service-icon">🎯</div>
+                <div class="service-name">{{ service.service_name }}</div>
+                <div class="service-desc">{{ service.description }}</div>
+                <div class="service-footer">
+                    <span class="service-price">₹{{ service.price|floatformat:0 }}</span>
+                    <span class="service-duration">{{ service.duration_minutes }} min</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+
+<!-- ═══ BOOKING ═══ -->
+{% if provider.enable_appointment_booking and services %}
+<section id="booking">
+    <div class="section-wrap reveal">
+        <div style="text-align:center; margin-bottom:48px;">
+            <span class="section-label">Book Anytime</span>
+            <h2 class="section-title">Schedule Your Appointment</h2>
+            <p class="section-subtitle">Simple, fast booking — pick your service and we'll take care of the rest.</p>
+        </div>
+        <div class="booking-wrap">
+            {% include 'shared/appointment_section.html' %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+
+<!-- ═══ TEAM ═══ -->
+{% if team_members %}
+<section id="team" class="team-section">
+    <div class="section-wrap reveal">
+        <div style="display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:40px;">
+            <div>
+                <span class="section-label">The Experts</span>
+                <h2 class="section-title" style="margin-bottom:0;">Meet Our Team</h2>
+            </div>
+            <div class="scroll-nav">
+                <button class="scroll-btn" onclick="scrollTrack('teamGrid',-1)" aria-label="Previous">&#8592;</button>
+                <button class="scroll-btn" onclick="scrollTrack('teamGrid',1)" aria-label="Next">&#8594;</button>
+            </div>
+        </div>
+        <div class="scroll-track" id="teamGrid">
+            {% for member in team_members %}
+            <div class="team-card">
+                {% if member.photo %}
+                <img src="{{ member.photo.url }}" alt="{{ member.name }}" class="team-avatar">
+                {% else %}
+                <div class="team-avatar-placeholder">{{ member.name|slice:":1" }}</div>
+                {% endif %}
+                <div class="team-name">{{ member.name }}</div>
+                <div class="team-role">{{ member.role_title }}</div>
+                {% if member.specialties %}
+                <div class="team-bio">{{ member.specialties }}</div>
+                {% endif %}
+                {% if member.credentials %}
+                <div class="team-bio" style="font-style:italic; margin-top:6px;">{{ member.credentials }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+
+<!-- ═══ TESTIMONIALS ═══ -->
+{% if testimonials %}
+<section id="testimonials">
+    <div class="section-wrap reveal">
+        <div style="display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:40px;">
+            <div>
+                <span class="section-label">Client Stories</span>
+                <h2 class="section-title" style="margin-bottom:0;">What Our Clients Say</h2>
+            </div>
+            <div class="scroll-nav">
+                <button class="scroll-btn" onclick="scrollTrack('testimonialsGrid',-1)" aria-label="Previous">&#8592;</button>
+                <button class="scroll-btn" onclick="scrollTrack('testimonialsGrid',1)" aria-label="Next">&#8594;</button>
+            </div>
+        </div>
+        <div class="scroll-track" id="testimonialsGrid">
+            {% for testimonial in testimonials %}
+            <div class="testi-card">
+                {% if testimonial.client_photo %}
+                <img src="{{ testimonial.client_photo.url }}" alt="{{ testimonial.client_name }}" class="testi-avatar">
+                {% else %}
+                <div class="testi-avatar-placeholder">{{ testimonial.client_name|slice:":1" }}</div>
+                {% endif %}
+                <div class="testi-stars">
+                    {% for i in ''|center:testimonial.rating %}★{% endfor %}
+                </div>
+                <p class="testi-text">"{{ testimonial.testimonial_text }}"</p>
+                <div class="testi-name">— {{ testimonial.client_name }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+
+<!-- ═══ ABOUT ═══ -->
+<section id="about" style="background:var(--surface-alt);">
+    <div class="section-wrap reveal">
+        <div class="about-grid">
+            <div class="about-visual">🏆</div>
+            <div class="about-text-block">
+                <div>
+                    <span class="section-label">Who We Are</span>
+                    <h2 class="section-title">About {{ provider.business_name }}</h2>
+                    <p class="about-desc">{{ provider.about_us|default:"We're committed to delivering an exceptional experience to every customer." }}</p>
+                </div>
+                {% if provider.mission_statement %}
+                <div class="about-mission-box">
+                    <div class="about-box-label">Our Mission</div>
+                    <p class="about-mission">{{ provider.mission_statement }}</p>
+                </div>
+                {% endif %}
+                {% if provider.vision_statement %}
+                <div class="about-vision-box">
+                    <div class="about-box-label">Our Vision</div>
+                    <p class="about-vision">{{ provider.vision_statement }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ═══ CONTACT ═══ -->
+<section id="contact" class="contact-bg">
+    <div class="section-wrap reveal">
+        <div style="text-align:center;">
+            <span class="section-label">Reach Out</span>
+            <h2 class="section-title">Get In Touch</h2>
+            <p class="section-subtitle">We're here and happy to help.</p>
+        </div>
+        <div class="contact-grid">
+            <div class="contact-card">
+                <div class="contact-icon">📍</div>
+                <h3>Visit Us</h3>
+                {% if provider.address %}<p>{{ provider.address }}</p>{% endif %}
+                {% if provider.city and provider.state %}<p>{{ provider.city }}, {{ provider.state }}</p>{% endif %}
+                {% if provider.phone %}<p>📞 <a href="tel:{{ provider.phone }}" style="color:var(--primary); text-decoration:none;">{{ provider.phone }}</a></p>{% endif %}
+                {% if provider.email %}<p>✉ <a href="mailto:{{ provider.email }}" style="color:var(--primary); text-decoration:none;">{{ provider.email }}</a></p>{% endif %}
+            </div>
+
+            <div class="contact-card">
+                <div class="contact-icon">🕐</div>
+                <h3>Business Hours</h3>
+                {% if provider.business_hours %}
+                <p>{{ provider.business_hours }}</p>
+                {% else %}
+                <p>Monday – Friday: 9:00 AM – 6:00 PM</p>
+                <p>Saturday: 10:00 AM – 4:00 PM</p>
+                <p>Sunday: Closed</p>
+                {% endif %}
+            </div>
+
+            <div class="contact-card">
+                <div class="contact-icon">💬</div>
+                <h3>Follow Us</h3>
+                <p style="margin-bottom:18px;">Stay connected with us on social media.</p>
+                <div class="social-links">
+                    {% if provider.facebook_url %}
+                    <a href="{{ provider.facebook_url }}" target="_blank" class="social-link" style="background:#1877f2;" aria-label="Facebook">f</a>
+                    {% endif %}
+                    {% if provider.instagram_url %}
+                    <a href="{{ provider.instagram_url }}" target="_blank" class="social-link" style="background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);" aria-label="Instagram">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+                    </a>
+                    {% endif %}
+                    {% if provider.twitter_url %}
+                    <a href="{{ provider.twitter_url }}" target="_blank" class="social-link" style="background:#000;" aria-label="X / Twitter">𝕏</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ═══ LEGAL ═══ -->
+{% if provider.terms_conditions_url or provider.privacy_policy_url or provider.cancellation_policy_url %}
+<section id="legal" style="background:var(--surface);">
+    <div class="section-wrap reveal" style="text-align:center;">
+        <span class="section-label">Transparency</span>
+        <h2 class="section-title">Legal Information</h2>
+        <p class="section-subtitle">Our commitment to clarity and trust.</p>
+        <div class="legal-btns">
+            {% if provider.terms_conditions_url %}
+            <a href="{{ provider.terms_conditions_url }}" target="_blank" class="btn-legal">📋 Terms & Conditions</a>
+            {% endif %}
+            {% if provider.privacy_policy_url %}
+            <a href="{{ provider.privacy_policy_url }}" target="_blank" class="btn-legal">🔒 Privacy Policy</a>
+            {% endif %}
+            {% if provider.cancellation_policy_url %}
+            <a href="{{ provider.cancellation_policy_url }}" target="_blank" class="btn-legal">❌ Cancellation Policy</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+    <div style="max-width:1280px; margin:0 auto;">
+        {% if provider.logo %}
+        <img src="{{ provider.logo.url }}" alt="{{ provider.business_name }}" style="height:40px; object-fit:contain; margin-bottom:16px; filter:brightness(0) invert(1); opacity:0.8;">
+        {% endif %}
+        <div class="footer-logo">{{ provider.business_name }}</div>
+        <div class="footer-location">{{ provider.city }}, {{ provider.state }}</div>
+        <div class="footer-copy">&copy; {% now 'Y' %} {{ provider.business_name }}. All rights reserved. Built for Excellence.</div>
+    </div>
+</footer>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // Navbar scroll effect
+    const nav = document.getElementById('mainNav');
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 60) nav.classList.add('scrolled');
+        else nav.classList.remove('scrolled');
+    });
+
+    // Mobile hamburger
+    const hamburger = document.getElementById('hamburgerBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    hamburger.addEventListener('click', () => {
+        mobileMenu.classList.toggle('open');
+    });
+    mobileMenu.querySelectorAll('a').forEach(a => {
+        a.addEventListener('click', () => mobileMenu.classList.remove('open'));
+    });
+    document.addEventListener('click', (e) => {
+        if (!hamburger.contains(e.target) && !mobileMenu.contains(e.target)) {
+            mobileMenu.classList.remove('open');
+        }
+    });
+
+    // Scroll track helper
+    function scrollTrack(id, dir) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const card = el.children[0];
+        if (!card) return;
+        const w = card.offsetWidth + 24;
+        el.scrollBy({ left: dir * w, behavior: 'smooth' });
+    }
+
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+    }, { threshold: 0.1 });
+    reveals.forEach(r => observer.observe(r));
+
+    // Smooth anchor scroll (override Bootstrap)
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+        a.addEventListener('click', function(e) {
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                e.preventDefault();
+                const offset = 80;
+                const top = target.getBoundingClientRect().top + window.pageYOffset - offset;
+                window.scrollTo({ top, behavior: 'smooth' });
+            }
+        });
+    });
+</script>
+</body>
+</html>

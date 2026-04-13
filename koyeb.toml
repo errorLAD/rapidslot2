@@ -1,0 +1,35 @@
+[project]
+name = "rapidslot-booking-saas"
+runtime = "python"
+
+[build]
+builder = "nixpacks"
+
+[deploy]
+healthcheck_path = "/health/"
+healthcheck_timeout = "30s"
+restart_policy_type = "on_failure"
+restart_policy_max_retries = 3
+
+[env]
+DJANGO_SETTINGS_MODULE = "booking_saas.settings"
+PYTHONUNBUFFERED = "1"
+PORT = "8000"
+
+[[services]]
+name = "web"
+source_dir = "/"
+command = "python manage.py migrate && gunicorn booking_saas.wsgi:application --bind 0.0.0.0:$PORT --workers 3 --timeout 120"
+
+[services.healthcheck]
+path = "/health/"
+port = 8000
+initial_delay_seconds = 30
+period_seconds = 10
+timeout_seconds = 5
+success_threshold = 1
+failure_threshold = 3
+
+[services.ports]
+port = 8000
+protocol = "HTTP"

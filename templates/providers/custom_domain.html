@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+{% load plan_tags %}
+
+{% block title %}Custom Domain - {{ provider.business_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <!-- Page Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="mb-1">
+                        <i class="bi bi-globe2 me-2"></i>Custom Domain
+                    </h2>
+                    <p class="text-muted mb-0">Set up your own domain for a professional appearance</p>
+                </div>
+                <a href="{% url 'providers:dashboard' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+
+            <!-- PRO Plan Required Notice -->
+            {% if not is_pro %}
+            <div class="alert alert-warning" role="alert">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-lock-fill me-3 fs-4"></i>
+                    <div>
+                        <h5 class="alert-heading mb-2">PRO Feature Required</h5>
+                        <p class="mb-2">Custom domains are only available for PRO users. Upgrade your plan to unlock this feature.</p>
+                        <a href="{% url 'subscriptions:upgrade_to_pro' %}" class="btn btn-warning">
+                            <i class="bi bi-crown me-1"></i>Upgrade to PRO
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Domain Setup Form -->
+            {% if is_pro %}
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title mb-4">
+                                <i class="bi bi-globe me-2"></i>Domain Configuration
+                            </h5>
+
+                            <form method="post" action="{% url 'providers:update_custom_domain' %}">
+                                {% csrf_token %}
+                                
+                                <!-- Current Domain Status -->
+                                {% if provider.custom_domain %}
+                                <div class="alert alert-success mb-4">
+                                    <h6 class="alert-heading">
+                                        <i class="bi bi-check-circle-fill me-1"></i>Domain Configured
+                                    </h6>
+                                    <p class="mb-2">
+                                        Your custom domain is set to: <strong>{{ provider.custom_domain }}</strong>
+                                    </p>
+                                    <p class="mb-0 small">
+                                        Make sure you have a CNAME record pointing to <code>{{ cname_target }}</code>
+                                    </p>
+                                </div>
+                                {% endif %}
+
+                                <!-- Domain Input -->
+                                <div class="mb-4">
+                                    <label for="custom_domain" class="form-label">
+                                        <i class="bi bi-globe me-1"></i>Custom Domain
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">https://</span>
+                                        <input type="text" 
+                                               class="form-control" 
+                                               id="custom_domain" 
+                                               name="custom_domain" 
+                                               placeholder="www.yourdomain.com"
+                                               value="{{ provider.custom_domain|default:'' }}"
+                                               {% if not is_pro %}disabled{% endif %}>
+                                    </div>
+                                    <div class="form-text">
+                                        Enter your custom domain (e.g., www.thesalon.com). You'll need to set up a CNAME record pointing to <code>{{ cname_target }}</code>.
+                                    </div>
+                                </div>
+
+                                <!-- Instructions -->
+                                <div class="alert alert-info mb-4">
+                                    <h6 class="alert-heading">
+                                        <i class="bi bi-info-circle me-1"></i>Setup Instructions
+                                    </h6>
+                                    <ol class="mb-0">
+                                        <li>Enter your custom domain above and click Save</li>
+                                        <li>Go to your domain registrar's DNS settings</li>
+                                        <li>Create a CNAME record pointing to <code>{{ cname_target }}</code></li>
+                                        <li>Wait for DNS propagation (usually 24-48 hours)</li>
+                                    </ol>
+                                </div>
+
+                                <!-- Action Buttons -->
+                                <div class="d-flex gap-2">
+                                    <button type="submit" class="btn btn-primary" {% if not is_pro %}disabled{% endif %}>
+                                        <i class="bi bi-check-circle me-1"></i>Save Domain
+                                    </button>
+                                    
+                                    {% if provider.custom_domain %}
+                                    <button type="submit" 
+                                            formaction="{% url 'providers:remove_domain' %}" 
+                                            class="btn btn-outline-danger"
+                                            onclick="return confirm('Are you sure you want to remove your custom domain?')">
+                                        <i class="bi bi-trash me-1"></i>Remove Domain
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Help Sidebar -->
+                <div class="col-lg-4">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <h6 class="card-title">
+                                <i class="bi bi-question-circle me-2"></i>Help & FAQ
+                            </h6>
+                            
+                            <div class="mb-3">
+                                <h6 class="text-primary">What is a custom domain?</h6>
+                                <p class="small text-muted">
+                                    A custom domain lets you use your own web address (like www.thesalon.com) instead of our platform domain.
+                                </p>
+                            </div>
+
+                            <div class="mb-3">
+                                <h6 class="text-primary">What is CNAME?</h6>
+                                <p class="small text-muted">
+                                    CNAME is a DNS record that points your domain to our servers. It's like setting up a forwarding address.
+                                </p>
+                            </div>
+
+                            <div class="mb-3">
+                                <h6 class="text-primary">How long does it take?</h6>
+                                <p class="small text-muted">
+                                    DNS changes typically take 24-48 hours to propagate worldwide, but sometimes can be faster.
+                                </p>
+                            </div>
+
+                            <div>
+                                <h6 class="text-primary">Need help?</h6>
+                                <p class="small text-muted mb-0">
+                                    Contact our support team if you need assistance setting up your custom domain.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

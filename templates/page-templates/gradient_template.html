@@ -1,0 +1,1230 @@
+{% load static %}
+{% load plan_tags %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if provider.seo_title %}{{ provider.seo_title }}{% else %}{{ provider.business_name }}{% endif %} | Booking</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{% static 'subscriptions/css/subscriptions.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    {% if provider.logo %}
+    <link rel="icon" type="image/x-icon" href="{{ provider.logo.url }}">
+    {% else %}
+    <link rel="icon" type="image/x-icon" href="{% static 'images/default-favicon.ico' %}">
+    {% endif %}
+
+    <meta name="description" content="{% if provider.meta_description %}{{ provider.meta_description }}{% else %}{{ provider.description|truncatewords:30 }}{% endif %}">
+    <meta name="keywords" content="{% if provider.meta_keywords %}{{ provider.meta_keywords }}{% else %}appointment booking, online scheduling{% endif %}">
+    {% if provider.canonical_url %}<link rel="canonical" href="{{ provider.canonical_url }}">{% endif %}
+    <meta name="robots" content="{{ provider.robots_meta|default:'index, follow' }}">
+    <meta property="og:title" content="{% if provider.seo_title %}{{ provider.seo_title }}{% else %}{{ provider.business_name }}{% endif %}">
+    <meta property="og:description" content="{% if provider.meta_description %}{{ provider.meta_description }}{% else %}{{ provider.description|truncatewords:30 }}{% endif %}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ request.build_absolute_uri }}">
+    {% if provider.profile_image %}<meta property="og:image" content="{{ request.build_absolute_uri }}{{ provider.profile_image.url }}">{% endif %}
+    <meta name="twitter:card" content="summary_large_image">
+
+    {% if provider.google_analytics_id %}
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ provider.google_analytics_id }}"></script>
+    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{ provider.google_analytics_id }}');</script>
+    {% endif %}
+    {% if provider.google_tag_manager_id %}
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','{{ provider.google_tag_manager_id }}');</script>
+    {% endif %}
+
+    <style>
+        :root {
+            --primary: {{ provider.primary_theme_color|default:'#6366f1' }};
+            --primary-light: {{ provider.primary_theme_color|default:'#6366f1' }}18;
+            --primary-mid: {{ provider.primary_theme_color|default:'#6366f1' }}40;
+            --bg: {{ provider.background_theme_color|default:'#f8f9fb' }};
+            --surface: {{ provider.secondary_background_color|default:'#ffffff' }};
+            --surface2: {{ provider.accent_background_color|default:'#f1f3f7' }};
+            --hero-bg: {{ provider.hero_color|default:'linear-gradient(135deg,#6366f1 0%,#8b5cf6 100%)' }};
+            --hero-title: {{ provider.heroheadline_color|default:'#ffffff' }};
+            --hero-sub: {{ provider.hero_section_headline_color|default:'rgba(255,255,255,0.82)' }};
+            --hero-subsub: {{ provider.hero_section_subheadline_color|default:'rgba(255,255,255,0.70)' }};
+            --desc: {{ provider.description_text_color|default:'#64748b' }};
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --border: rgba(0,0,0,0.07);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --nav-h: 64px;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--bg);
+            font-family: 'Inter', system-ui, sans-serif;
+            color: var(--text);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── TOP NAV (mobile & desktop) ── */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            height: var(--nav-h);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            gap: 12px;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .nav-brand img {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .nav-brand-name {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .nav-link-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-sm);
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: background 0.2s, color 0.2s;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .nav-link-btn:hover, .nav-link-btn.active {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .nav-link-btn svg { width: 20px; height: 20px; }
+
+        /* ── HERO ── */
+        .hero {
+            background: var(--hero-bg);
+            padding: 48px 24px 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+
+        @media (min-width: 768px) {
+            .hero {
+                flex-direction: row;
+                align-items: center;
+                padding: 64px 48px;
+                gap: 48px;
+            }
+        }
+
+        .hero-content { flex: 1; }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255,255,255,0.15);
+            color: rgba(255,255,255,0.9);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 100px;
+            padding: 5px 14px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .hero-title {
+            font-size: clamp(1.8rem, 5vw, 3.4rem);
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -1.5px;
+            color: var(--hero-title);
+            margin-bottom: 14px;
+        }
+
+        .hero-headline {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--hero-sub);
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        .hero-subheadline {
+            font-size: 1rem;
+            color: var(--hero-subsub);
+            margin-bottom: 14px;
+            line-height: 1.5;
+        }
+
+        .hero-desc {
+            font-size: 0.95rem;
+            color: rgba(255,255,255,0.70);
+            line-height: 1.65;
+            margin-bottom: 28px;
+            max-width: 520px;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary-hero {
+            background: white;
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 12px 22px;
+            border-radius: var(--radius-sm);
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            flex: 1;
+            min-width: 130px;
+            text-align: center;
+            transition: opacity 0.2s, transform 0.15s;
+        }
+
+        .btn-primary-hero:hover { opacity: 0.92; transform: translateY(-1px); }
+
+        .btn-ghost-hero {
+            background: rgba(255,255,255,0.15);
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 12px 22px;
+            border-radius: var(--radius-sm);
+            text-decoration: none;
+            border: 1px solid rgba(255,255,255,0.25);
+            flex: 1;
+            min-width: 130px;
+            text-align: center;
+            transition: background 0.2s;
+        }
+
+        .btn-ghost-hero:hover { background: rgba(255,255,255,0.22); color: white; }
+
+        .hero-image {
+            width: 100%;
+            max-width: 400px;
+            aspect-ratio: 4/3;
+            border-radius: var(--radius);
+            overflow: hidden;
+            flex-shrink: 0;
+            align-self: stretch;
+            background: rgba(255,255,255,0.1);
+        }
+
+        @media (min-width: 768px) {
+            .hero-image { width: 380px; aspect-ratio: 3/4; }
+        }
+
+        .hero-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* ── SECTIONS ── */
+        .section {
+            padding: 48px 24px;
+        }
+
+        @media (min-width: 768px) {
+            .section { padding: 64px 48px; }
+        }
+
+        .section-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .section-title {
+            font-size: clamp(1.5rem, 3vw, 2.2rem);
+            font-weight: 800;
+            letter-spacing: -1px;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+
+        .section-sub {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-bottom: 36px;
+        }
+
+        /* ── SERVICES GRID ── */
+        .services-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        @media (min-width: 540px) {
+            .services-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (min-width: 1024px) {
+            .services-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        .service-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transition: border-color 0.2s, transform 0.2s;
+        }
+
+        .service-card:hover {
+            border-color: var(--primary-mid);
+            transform: translateY(-2px);
+        }
+
+        .service-icon {
+            width: 42px;
+            height: 42px;
+            background: var(--primary-light);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        .service-name {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--text);
+        }
+
+        .service-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.55;
+            flex: 1;
+        }
+
+        .service-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 10px;
+            border-top: 1px solid var(--border);
+        }
+
+        .service-price {
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+
+        .service-duration {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: var(--surface2);
+            padding: 4px 10px;
+            border-radius: 100px;
+        }
+
+        /* ── BOOKING SECTION ── */
+        .booking-wrap {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 32px 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .booking-wrap::before {
+            content: '';
+            position: absolute;
+            top: -60px;
+            right: -60px;
+            width: 220px;
+            height: 220px;
+            background: var(--primary-light);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* ── GALLERY ── */
+        .gallery-slider {
+            position: relative;
+            border-radius: var(--radius);
+            overflow: hidden;
+            background: var(--surface2);
+        }
+
+        .slides-track {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16/9;
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity 0.7s ease;
+        }
+
+        .slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .slide-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.65), transparent);
+            padding: 20px 18px 14px;
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .slide-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.9);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            font-size: 1.1rem;
+            color: var(--text);
+            transition: background 0.2s;
+        }
+
+        .slide-arrow:hover { background: white; }
+        .slide-arrow.prev { left: 12px; }
+        .slide-arrow.next { right: 12px; }
+
+        .slide-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--border);
+            cursor: pointer;
+            border: none;
+            transition: background 0.2s, transform 0.2s;
+            padding: 0;
+        }
+
+        .dot.active {
+            background: var(--primary);
+            transform: scale(1.2);
+        }
+
+        /* ── TEAM & TESTIMONIALS ── */
+        .cards-scroll {
+            display: flex;
+            gap: 14px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .cards-scroll::-webkit-scrollbar { display: none; }
+
+        .person-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px 20px;
+            text-align: center;
+            flex-shrink: 0;
+            width: 240px;
+            scroll-snap-align: start;
+        }
+
+        @media (min-width: 768px) {
+            .cards-scroll {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+                overflow: visible;
+            }
+            .person-card { width: auto; }
+        }
+
+        .avatar {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 12px;
+            display: block;
+        }
+
+        .avatar-placeholder {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 700;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+        }
+
+        .person-name {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--text);
+            margin-bottom: 3px;
+        }
+
+        .person-role {
+            font-size: 0.8rem;
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .person-detail {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* Testimonial card */
+        .testi-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px;
+            flex-shrink: 0;
+            width: 280px;
+            scroll-snap-align: start;
+        }
+
+        @media (min-width: 768px) {
+            .cards-scroll.testi-grid {
+                grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            }
+            .testi-card { width: auto; }
+        }
+
+        .stars { color: #f59e0b; font-size: 0.85rem; margin-bottom: 10px; letter-spacing: 1px; }
+
+        .testi-text {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            font-style: italic;
+            line-height: 1.55;
+            margin-bottom: 14px;
+        }
+
+        .testi-author {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        /* ── ABOUT ── */
+        .about-grid {
+            display: grid;
+            gap: 24px;
+        }
+
+        @media (min-width: 768px) {
+            .about-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .about-block {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+        }
+
+        .about-block-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .about-block p {
+            font-size: 0.9rem;
+            color: var(--desc);
+            line-height: 1.65;
+        }
+
+        /* ── CONTACT ── */
+        .contact-grid {
+            display: grid;
+            gap: 14px;
+        }
+
+        @media (min-width: 640px) {
+            .contact-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (min-width: 1024px) {
+            .contact-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        .contact-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+        }
+
+        .contact-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-sm);
+            background: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            margin-bottom: 14px;
+        }
+
+        .contact-card h3 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+
+        .contact-card p {
+            font-size: 0.85rem;
+            color: var(--desc);
+            line-height: 1.6;
+            margin-bottom: 4px;
+        }
+
+        .social-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-sm);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.85rem;
+            transition: opacity 0.2s;
+        }
+
+        .social-pill:hover { opacity: 0.85; }
+
+        /* ── LEGAL ── */
+        .legal-links {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .legal-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 600;
+            padding: 8px 16px;
+            background: var(--primary-light);
+            border-radius: 100px;
+            transition: background 0.2s;
+        }
+
+        .legal-link:hover { background: var(--primary-mid); color: var(--primary); }
+
+        /* ── FOOTER ── */
+        footer {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            padding: 24px 24px 80px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        @media (min-width: 768px) { footer { padding-bottom: 24px; } }
+
+        /* ── BOTTOM NAV (mobile only) ── */
+        .bottom-nav {
+            display: flex;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 62px;
+            background: rgba(255,255,255,0.94);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-top: 1px solid var(--border);
+            justify-content: space-around;
+            align-items: center;
+            z-index: 998;
+        }
+
+        @media (min-width: 768px) { .bottom-nav { display: none; } }
+
+        .bnav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.6rem;
+            font-weight: 600;
+            padding: 6px 10px;
+            border-radius: var(--radius-sm);
+            transition: color 0.2s;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .bnav-btn svg { width: 20px; height: 20px; }
+        .bnav-btn.active, .bnav-btn:hover { color: var(--primary); }
+
+        /* ── DESKTOP SIDE NAV ── */
+        .side-nav {
+            display: none;
+        }
+
+        @media (min-width: 768px) {
+            .side-nav {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                width: 72px;
+                position: fixed;
+                top: var(--nav-h);
+                bottom: 0;
+                left: 0;
+                background: var(--surface);
+                border-right: 1px solid var(--border);
+                padding: 20px 0;
+                z-index: 100;
+                gap: 4px;
+            }
+
+            body { padding-left: 72px; }
+        }
+
+        .snav-btn {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-sm);
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: background 0.2s, color 0.2s;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+        }
+
+        .snav-btn:hover, .snav-btn.active {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .snav-btn svg { width: 20px; height: 20px; }
+
+        .snav-logout {
+            margin-top: auto;
+            color: #ef4444;
+        }
+
+        .snav-logout:hover { background: #fee2e2; color: #dc2626; }
+
+        /* ── UTILITIES ── */
+        .bg-surface { background: var(--surface); }
+        .bg-alt { background: var(--bg); }
+    </style>
+</head>
+<body>
+
+    <!-- TOP NAV -->
+    <nav class="top-nav">
+        <div class="nav-brand">
+            {% if provider.logo %}
+                <img src="{{ provider.logo.url }}" alt="{{ provider.business_name }}">
+            {% else %}
+                <div style="width:36px;height:36px;border-radius:8px;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--primary);flex-shrink:0;">{{ provider.business_name|slice:":1" }}</div>
+            {% endif %}
+            <span class="nav-brand-name">{{ provider.business_name }}</span>
+        </div>
+        <div class="nav-links">
+            {% if provider.enable_appointment_booking and services %}
+            <a href="#booking" class="nav-link-btn" title="Book">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            </a>
+            {% endif %}
+            {% if user.is_authenticated %}
+            <a href="{% url 'accounts:logout' %}" class="nav-link-btn" title="Logout" style="color:#ef4444;">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+            </a>
+            {% else %}
+            <a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}" class="nav-link-btn" title="Login">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+            </a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- DESKTOP SIDE NAV -->
+    <nav class="side-nav">
+        <a href="#home" class="snav-btn active" title="Home">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        </a>
+        {% if provider.enable_services_section and services %}
+        <a href="#services" class="snav-btn" title="Services">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h7"/></svg>
+        </a>
+        {% endif %}
+        {% if provider.enable_appointment_booking and services %}
+        <a href="#booking" class="snav-btn" title="Book">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        </a>
+        {% endif %}
+        <a href="#team" class="snav-btn" title="Team">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5-3M9 20H4v-2a3 3 0 015-3m8-9a3 3 0 11-6 0 3 3 0 016 0zM7 9a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </a>
+        <a href="#testimonials" class="snav-btn" title="Reviews">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+        </a>
+        <a href="#contact" class="snav-btn" title="Contact">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </a>
+        {% if user.is_authenticated %}
+        <a href="{% url 'accounts:logout' %}" class="snav-btn snav-logout" title="Logout">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        </a>
+        {% else %}
+        <a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}" class="snav-btn" title="Login">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        </a>
+        {% endif %}
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main>
+
+        <!-- HERO -->
+        <section id="home" class="hero">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <svg width="12" height="12" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    {{ provider.business_name }}
+                </div>
+                <h1 class="hero-title">
+                    {% if provider.heroheadline %}{{ provider.heroheadline }}{% elif provider.hero_section_headline %}{{ provider.hero_section_headline }}{% else %}Welcome{% endif %}
+                </h1>
+                {% if provider.hero_section_headline and provider.heroheadline %}
+                    <p class="hero-headline">{{ provider.hero_section_headline }}</p>
+                {% endif %}
+                {% if provider.hero_section_subheadline %}
+                    <p class="hero-subheadline">{{ provider.hero_section_subheadline }}</p>
+                {% endif %}
+                <p class="hero-desc">{{ provider.description }}</p>
+                <div class="hero-actions">
+                    {% if provider.enable_appointment_booking and services %}
+                    <a href="#booking" class="btn-primary-hero">Reserve Now</a>
+                    {% endif %}
+                    {% if provider.enable_services_section and services %}
+                    <a href="#services" class="btn-ghost-hero">View Services</a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="hero-image">
+                {% if provider.profile_image %}
+                    <img src="{{ provider.profile_image.url }}" alt="{{ provider.business_name }}">
+                {% else %}
+                    <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.1);">
+                        <div style="width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:2rem;color:white;font-weight:800;">{{ provider.business_name|slice:":1" }}</div>
+                    </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- SERVICES -->
+        {% if provider.enable_services_section and services %}
+        <section id="services" class="section bg-surface">
+            <p class="section-label">What we offer</p>
+            <h2 class="section-title">Our Services</h2>
+            <p class="section-sub">Professional services curated for you.</p>
+            <div class="services-grid">
+                {% for service in services %}
+                <div class="service-card">
+                    <div style="display:flex;align-items:flex-start;gap:14px;">
+                        <div class="service-icon">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-7.714 2.143L11 21l-2.286-6.857L1 12l7.714-2.143L11 3z"/></svg>
+                        </div>
+                        <div>
+                            <div class="service-name">{{ service.service_name }}</div>
+                            <p class="service-desc">{{ service.description|truncatechars:100 }}</p>
+                        </div>
+                    </div>
+                    <div class="service-footer">
+                        <span class="service-price">₹{{ service.price|floatformat:0 }}</span>
+                        <span class="service-duration">{{ service.duration_minutes }} min</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- BOOKING -->
+        {% if provider.enable_appointment_booking and services %}
+        <section id="booking" class="section">
+            <p class="section-label">Schedule</p>
+            <h2 class="section-title">Book an Appointment</h2>
+            <div class="booking-wrap" style="position:relative;">
+                {% include 'shared/appointment_section.html' %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- GALLERY -->
+        <section id="gallery" class="section bg-surface">
+            <p class="section-label">Gallery</p>
+            <h2 class="section-title">Our Work</h2>
+            <div class="gallery-slider">
+                <div class="slides-track" id="gallery-track">
+                    {% if provider.hero_images.all %}
+                        {% for image in provider.hero_images.all %}
+                        <div class="slide{% if forloop.first %}" style="opacity:1{% endif %}">
+                            <img src="{{ image.image.url }}" alt="Gallery {{ forloop.counter }}">
+                            {% if image.caption %}<div class="slide-caption">{{ image.caption }}</div>{% endif %}
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="slide" style="opacity:1"><img src="https://picsum.photos/seed/g1/1000/560" alt="Gallery 1"></div>
+                        <div class="slide"><img src="https://picsum.photos/seed/g2/1000/560" alt="Gallery 2"></div>
+                        <div class="slide"><img src="https://picsum.photos/seed/g3/1000/560" alt="Gallery 3"></div>
+                    {% endif %}
+                </div>
+                <button class="slide-arrow prev" onclick="gallery.prev()">&#8249;</button>
+                <button class="slide-arrow next" onclick="gallery.next()">&#8250;</button>
+            </div>
+            <div class="slide-dots" id="gallery-dots"></div>
+        </section>
+
+        <!-- TEAM -->
+        <section id="team" class="section">
+            <p class="section-label">The People</p>
+            <h2 class="section-title">Meet Our Team</h2>
+            {% if provider.team_members.all %}
+            <div class="cards-scroll">
+                {% for m in provider.team_members.all %}
+                <div class="person-card">
+                    {% if m.photo %}
+                        <img src="{{ m.photo.url }}" alt="{{ m.name }}" class="avatar">
+                    {% else %}
+                        <div class="avatar-placeholder">{{ m.name|slice:":1" }}</div>
+                    {% endif %}
+                    <div class="person-name">{{ m.name }}</div>
+                    <div class="person-role">{{ m.role_title }}</div>
+                    {% if m.specialties %}<p class="person-detail">{{ m.specialties }}</p>{% endif %}
+                    {% if m.credentials %}<p class="person-detail" style="font-style:italic;margin-top:4px;">{{ m.credentials }}</p>{% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p style="color:var(--text-muted);font-size:0.95rem;">Our talented team is ready to serve you with exceptional care.</p>
+            {% endif %}
+        </section>
+
+        <!-- TESTIMONIALS -->
+        <section id="testimonials" class="section bg-surface">
+            <p class="section-label">Reviews</p>
+            <h2 class="section-title">What Clients Say</h2>
+            {% if provider.testimonials.all %}
+            <div class="cards-scroll testi-grid">
+                {% for t in provider.testimonials.all %}
+                <div class="testi-card">
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+                        {% if t.client_photo %}
+                            <img src="{{ t.client_photo.url }}" alt="{{ t.client_name }}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0;">
+                        {% else %}
+                            <div style="width:40px;height:40px;border-radius:50%;background:var(--primary-light);color:var(--primary);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:0.9rem;flex-shrink:0;">{{ t.client_name|slice:":1" }}</div>
+                        {% endif %}
+                        <div>
+                            <div style="font-weight:700;font-size:0.85rem;color:var(--text);">{{ t.client_name }}</div>
+                            <div class="stars">{% for i in ''|center:t.rating %}★{% endfor %}</div>
+                        </div>
+                    </div>
+                    <p class="testi-text">"{{ t.testimonial_text }}"</p>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p style="color:var(--text-muted);font-size:0.95rem;">Join our growing list of satisfied clients.</p>
+            {% endif %}
+        </section>
+
+        <!-- ABOUT -->
+        <section id="about" class="section">
+            <p class="section-label">Our Story</p>
+            <h2 class="section-title">About {{ provider.business_name }}</h2>
+            <div class="about-grid">
+                <div class="about-block" style="grid-column:{% if provider.mission_statement or provider.vision_statement %}1{% else %}1 / -1{% endif %}">
+                    <div class="about-block-title">Who we are</div>
+                    <p>{% if provider.about_us %}{{ provider.about_us }}{% else %}We are dedicated to providing exceptional service and care to all our clients.{% endif %}</p>
+                </div>
+                {% if provider.mission_statement %}
+                <div class="about-block">
+                    <div class="about-block-title">Our Mission</div>
+                    <p>{{ provider.mission_statement }}</p>
+                </div>
+                {% endif %}
+                {% if provider.vision_statement %}
+                <div class="about-block">
+                    <div class="about-block-title">Our Vision</div>
+                    <p>{{ provider.vision_statement }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- CONTACT -->
+        <section id="contact" class="section bg-surface">
+            <p class="section-label">Reach Us</p>
+            <h2 class="section-title">Get In Touch</h2>
+            <div class="contact-grid">
+                <div class="contact-card">
+                    <div class="contact-icon">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    </div>
+                    <h3>Visit Us</h3>
+                    {% if provider.address %}<p>{{ provider.address }}</p>{% endif %}
+                    {% if provider.city and provider.state %}<p>{{ provider.city }}, {{ provider.state }}</p>{% endif %}
+                    {% if provider.phone %}<p>📞 {{ provider.phone }}</p>{% endif %}
+                    {% if provider.email %}<p>✉ {{ provider.email }}</p>{% endif %}
+                </div>
+                <div class="contact-card">
+                    <div class="contact-icon">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                    </div>
+                    <h3>Business Hours</h3>
+                    {% if provider.business_hours %}
+                        <p>{{ provider.business_hours }}</p>
+                    {% else %}
+                        <p>Mon – Fri: 9:00 AM – 6:00 PM</p>
+                        <p>Saturday: 10:00 AM – 4:00 PM</p>
+                        <p>Sunday: Closed</p>
+                    {% endif %}
+                </div>
+                <div class="contact-card">
+                    <div class="contact-icon">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+                    </div>
+                    <h3>Follow Us</h3>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;">
+                        {% if provider.facebook_url %}
+                        <a href="{{ provider.facebook_url }}" target="_blank" class="social-pill" style="background:#1877f2;color:white;">f</a>
+                        {% endif %}
+                        {% if provider.instagram_url %}
+                        <a href="{{ provider.instagram_url }}" target="_blank" class="social-pill" style="background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);color:white;">
+                            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                        </a>
+                        {% endif %}
+                        {% if provider.twitter_url %}
+                        <a href="{{ provider.twitter_url }}" target="_blank" class="social-pill" style="background:#000;color:white;font-weight:700;font-size:0.9rem;">𝕏</a>
+                        {% endif %}
+                        {% if provider.youtube_url %}
+                        <a href="{{ provider.youtube_url }}" target="_blank" class="social-pill" style="background:#ff0000;color:white;">
+                            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-2.7A12.94 12.94 0 0012 3.5a12.94 12.94 0 00-3.82.49 4.83 4.83 0 01-3.77 2.7A4.78 4.78 0 002 10.5v3a4.78 4.78 0 002.41 4.31 4.83 4.83 0 013.77 2.7A12.94 12.94 0 0012 21a12.94 12.94 0 003.82-.49 4.83 4.83 0 013.77-2.7A4.78 4.78 0 0022 13.5v-3a4.78 4.78 0 00-2.41-4.31zM10 15V9l5 3z"/></svg>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- LEGAL -->
+        {% if provider.terms_conditions_url or provider.privacy_policy_url or provider.cancellation_policy_url %}
+        <section class="section" style="padding-top:24px;padding-bottom:24px;">
+            <div class="legal-links">
+                {% if provider.terms_conditions_url %}
+                <a href="{{ provider.terms_conditions_url }}" target="_blank" class="legal-link">Terms &amp; Conditions</a>
+                {% endif %}
+                {% if provider.privacy_policy_url %}
+                <a href="{{ provider.privacy_policy_url }}" target="_blank" class="legal-link">Privacy Policy</a>
+                {% endif %}
+                {% if provider.cancellation_policy_url %}
+                <a href="{{ provider.cancellation_policy_url }}" target="_blank" class="legal-link">Cancellation Policy</a>
+                {% endif %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- FOOTER -->
+        <footer>
+            <div>&copy; {% now 'Y' %} {{ provider.business_name }}</div>
+            <div style="display:flex;gap:16px;font-weight:600;font-size:0.85rem;">
+                {% if provider.city %}<span>{{ provider.city }}</span>{% endif %}
+                {% if provider.state %}<span>{{ provider.state }}</span>{% endif %}
+            </div>
+        </footer>
+
+    </main>
+
+    <!-- BOTTOM NAV (mobile) -->
+    <nav class="bottom-nav">
+        <a href="#home" class="bnav-btn active">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+            Home
+        </a>
+        {% if provider.enable_services_section and services %}
+        <a href="#services" class="bnav-btn">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h7"/></svg>
+            Services
+        </a>
+        {% endif %}
+        {% if provider.enable_appointment_booking and services %}
+        <a href="#booking" class="bnav-btn">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            Book
+        </a>
+        {% endif %}
+        <a href="#team" class="bnav-btn">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 20h5v-2a3 3 0 00-5-3M9 20H4v-2a3 3 0 015-3m8-9a3 3 0 11-6 0 3 3 0 016 0zM7 9a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            Team
+        </a>
+        <a href="#contact" class="bnav-btn">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            Contact
+        </a>
+    </nav>
+
+<script>
+// Active nav on scroll
+const sections = document.querySelectorAll('section[id]');
+const allNavBtns = document.querySelectorAll('.snav-btn, .bnav-btn, .nav-link-btn');
+
+window.addEventListener('scroll', () => {
+    let cur = '';
+    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 120) cur = s.id; });
+    allNavBtns.forEach(b => {
+        b.classList.remove('active');
+        if (b.getAttribute('href') === '#' + cur) b.classList.add('active');
+    });
+}, { passive: true });
+
+// Gallery slideshow
+const gallery = (() => {
+    const track = document.getElementById('gallery-track');
+    if (!track) return {};
+    const slides = track.querySelectorAll('.slide');
+    const dotsWrap = document.getElementById('gallery-dots');
+    let idx = 0, timer;
+
+    slides.forEach((_, i) => {
+        const d = document.createElement('button');
+        d.className = 'dot' + (i === 0 ? ' active' : '');
+        d.onclick = () => go(i);
+        dotsWrap.appendChild(d);
+    });
+
+    function go(n) {
+        clearInterval(timer);
+        slides[idx].style.opacity = '0';
+        dotsWrap.children[idx].classList.remove('active');
+        idx = (n + slides.length) % slides.length;
+        slides[idx].style.opacity = '1';
+        dotsWrap.children[idx].classList.add('active');
+        timer = setInterval(() => go(idx + 1), 5000);
+    }
+
+    timer = setInterval(() => go(idx + 1), 5000);
+    return { prev: () => go(idx - 1), next: () => go(idx + 1) };
+})();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

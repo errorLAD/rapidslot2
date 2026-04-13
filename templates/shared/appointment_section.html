@@ -1,0 +1,775 @@
+<!-- BOOKING FORM - STEP BY STEP WIZARD -->
+<!-- This component is shared across all page templates to ensure consistency -->
+
+<style>
+    /* Wizard Styles */
+    .wizard-progress {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .wizard-step {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        opacity: 0.5;
+        transition: opacity 0.3s ease;
+    }
+
+    .wizard-step.active {
+        opacity: 1;
+    }
+
+    .wizard-dot {
+        width: 40px;
+        height: 40px;
+        background: #e2e8f0;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        color: #64748b;
+        font-size: 1rem;
+    }
+
+    .wizard-step.active .wizard-dot {
+        background: #4f46e5;
+        color: white;
+    }
+
+    .wizard-step span {
+        font-size: 0.85rem;
+        color: #64748b;
+        font-weight: 600;
+    }
+
+    .wizard-step.active span {
+        color: #1e293b;
+    }
+
+    .wizard-line {
+        flex: 1;
+        height: 2px;
+        background: #e2e8f0;
+    }
+
+    .wizard-panel {
+        display: none;
+        animation: fadeIn 0.3s ease;
+    }
+
+    .wizard-panel.active {
+        display: block;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    .service-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .service-item {
+        display: flex;
+        align-items: center;
+        padding: 16px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: white;
+    }
+
+    .service-item:hover {
+        border-color: #4f46e5;
+        background: #f8fafc;
+    }
+
+    .service-item.selected {
+        border-color: #4f46e5;
+        background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+    }
+
+    .service-radio {
+        width: 20px;
+        height: 20px;
+        border: 2px solid #cbd5e1;
+        border-radius: 50%;
+        margin-right: 12px;
+        flex-shrink: 0;
+        transition: all 0.3s ease;
+    }
+
+    .service-item.selected .service-radio {
+        background: #4f46e5;
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+
+    .service-info {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .service-name {
+        font-weight: 700;
+        color: #1e293b;
+        font-size: 1rem;
+    }
+
+    .service-meta {
+        font-size: 0.85rem;
+        color: #64748b;
+    }
+
+    .service-price {
+        font-weight: 700;
+        color: #4f46e5;
+        font-size: 1.1rem;
+        margin-left: auto;
+    }
+
+    .wizard-field {
+        margin-bottom: 20px;
+    }
+
+    .wizard-field label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 8px;
+        font-size: 0.95rem;
+    }
+
+    .wizard-field label i {
+        color: #4f46e5;
+    }
+
+    .wizard-field input,
+    .wizard-field select {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-family: inherit;
+        background: white;
+        transition: all 0.3s ease;
+    }
+
+    .wizard-field input:focus,
+    .wizard-field select:focus {
+        outline: none;
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        background: white;
+    }
+
+    .time-slots {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        gap: 10px;
+        margin-top: 12px;
+    }
+
+    .time-slot {
+        padding: 10px;
+        border: 2px solid #e2e8f0;
+        border-radius: 8px;
+        text-align: center;
+        cursor: pointer;
+        font-weight: 600;
+        color: #64748b;
+        transition: all 0.3s ease;
+        background: white;
+    }
+
+    .time-slot:hover {
+        border-color: #4f46e5;
+        color: #4f46e5;
+    }
+
+    .time-slot.selected {
+        background: #4f46e5;
+        color: white;
+        border-color: #4f46e5;
+    }
+
+    .wizard-btn {
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .wizard-btn.next {
+        background: #4f46e5;
+        color: white;
+    }
+
+    .wizard-btn.next:hover:not(:disabled) {
+        background: #4338ca;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 16px rgba(79, 70, 229, 0.3);
+    }
+
+    .wizard-btn.next:disabled {
+        background: #cbd5e1;
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+
+    .wizard-btn.back {
+        background: white;
+        color: #64748b;
+        border: 1px solid #e2e8f0;
+    }
+
+    .wizard-btn.back:hover {
+        background: #f8fafc;
+        color: #1e293b;
+    }
+
+    .wizard-buttons {
+        display: flex;
+        gap: 12px;
+        margin-top: 20px;
+    }
+
+    .wizard-buttons .wizard-btn {
+        flex: 1;
+    }
+
+    .booking-summary {
+        background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%);
+        border: 1px solid #d0d8e8;
+        border-radius: 12px;
+        padding: 16px;
+        margin-top: 20px;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        color: #64748b;
+        font-size: 0.95rem;
+    }
+
+    .summary-row.total {
+        border-top: 1px solid #cbd5e1;
+        padding-top: 12px;
+        font-weight: 700;
+        color: #1e293b;
+        font-size: 1.1rem;
+    }
+
+    .trust-badges {
+        display: flex;
+        gap: 16px;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .badge-item {
+        flex: 1;
+        text-align: center;
+        font-size: 0.85rem;
+        color: #64748b;
+    }
+
+    .badge-item i {
+        display: block;
+        font-size: 1.8rem;
+        color: #10b981;
+        margin-bottom: 6px;
+    }
+
+    @media (max-width: 768px) {
+        .wizard-progress {
+            gap: 5px;
+        }
+
+        .wizard-dot {
+            width: 32px;
+            height: 32px;
+            font-size: 0.85rem;
+        }
+
+        .time-slots {
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+        }
+
+        .trust-badges {
+            gap: 8px;
+        }
+    }
+</style>
+
+<div id="booking" style="background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%); padding: 60px 20px; min-height: 80vh;">
+    <div style="max-width: 600px; margin: 0 auto;">
+        
+        <!-- Section Header -->
+        <div style="text-align: center; margin-bottom: 30px;">
+            <h2 style="font-size: 2rem; font-weight: 800; color: #1e293b; margin-bottom: 8px;">Book Your Appointment</h2>
+            <p style="color: #64748b; font-size: 1rem;">Quick & easy booking in 3 simple steps</p>
+        </div>
+
+        <!-- Booking Card -->
+        <div style="background: white; border-radius: 24px; box-shadow: 0 25px 50px rgba(0,0,0,0.1); overflow: hidden;">
+            
+            <form method="POST" action="{% url 'appointments:confirm_booking' slug=provider.unique_booking_url %}" id="bookingForm">
+                {% csrf_token %}
+                <input type="hidden" name="service" id="selectedServiceInput" value="">
+                
+                <!-- Progress Bar -->
+                <div style="background: #f8fafc; padding: 25px 30px; border-bottom: 1px solid #e2e8f0;">
+                    <div class="wizard-progress">
+                        <div class="wizard-step active" data-step="1">
+                            <div class="wizard-dot">1</div>
+                            <span>Service</span>
+                        </div>
+                        <div class="wizard-line" id="line1"></div>
+                        <div class="wizard-step" data-step="2">
+                            <div class="wizard-dot">2</div>
+                            <span>Schedule</span>
+                        </div>
+                        <div class="wizard-line" id="line2"></div>
+                        <div class="wizard-step" data-step="3">
+                            <div class="wizard-dot">3</div>
+                            <span>Details</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="padding: 30px;">
+                    
+                    <!-- STEP 1: SERVICE SELECTION -->
+                    <div class="wizard-panel active" id="panel1">
+                        <div style="text-align: center; margin-bottom: 25px;">
+                            <div style="font-size: 2.5rem; margin-bottom: 10px;">💆</div>
+                            <h3 style="font-size: 1.4rem; font-weight: 700; color: #1e293b; margin-bottom: 5px;">What service do you need?</h3>
+                            <p style="color: #64748b; font-size: 0.95rem;">Select one service to continue</p>
+                        </div>
+                        
+                        <div class="service-list" id="serviceOptions">
+                            {% for service in services %}
+                            <div class="service-item" data-service-id="{{ service.id }}" onclick="selectServiceWizard(this, {{ service.id }}, '{{ service.service_name|escapejs }}', {{ service.price|floatformat:0 }}, {{ service.duration_minutes }})">
+                                <div class="service-radio"></div>
+                                <div class="service-info">
+                                    <div class="service-name">{{ service.service_name }}</div>
+                                    <div class="service-meta">
+                                        <span><i class="bi bi-clock"></i> {{ service.duration_minutes }} min</span>
+                                    </div>
+                                </div>
+                                <div class="service-price">₹{{ service.price|floatformat:0 }}</div>
+                            </div>
+                            {% empty %}
+                            <div style="text-align: center; padding: 40px; color: #94a3b8;">
+                                <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                                <p style="margin-top: 15px;">No services available</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <br>
+                        <button type="button" class=" wizard-btn next" id="continueBtn1" onclick="checkAuthAndGoToStep(2)" disabled>
+                            Continue <i class="bi bi-arrow-right"></i>
+                        </button>
+                    </div>
+
+                    <!-- STEP 2: DATE & TIME -->
+                    <div class="wizard-panel" id="panel2">
+                        <div style="text-align: center; margin-bottom: 25px;">
+                            <div style="font-size: 2.5rem; margin-bottom: 10px;">📅</div>
+                            <h3 style="font-size: 1.4rem; font-weight: 700; color: #1e293b; margin-bottom: 5px;">When would you like to visit?</h3>
+                            <p style="color: #64748b; font-size: 0.95rem;">Choose your preferred date and time</p>
+                        </div>
+                        
+                        <!-- Business Hours Info -->
+                        <div style="background: linear-gradient(135deg, #eef2ff 0%, #faf5ff 100%); border-radius: 12px; padding: 16px; margin-bottom: 20px; display: flex; align-items: center; gap: 12px;">
+                            <div style="width: 44px; height: 44px; background: white; border-radius: 10px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
+                                <i class="bi bi-clock-history" style="font-size: 1.3rem; color: #4f46e5;"></i>
+                            </div>
+                            <div>
+                                <div style="font-weight: 700; color: #1e293b; font-size: 0.95rem;">Business Hours</div>
+                                <div style="color: #64748b; font-size: 0.85rem;">Mon - Sat: 9:00 AM - 7:00 PM</div>
+                            </div>
+                        </div>
+                        
+                        <div class="wizard-field">
+                            <label><i class="bi bi-calendar3"></i> Select Date</label>
+                            <input type="date" name="appointment_date" id="appointmentDate" required min="{% now 'Y-m-d' %}">
+                        </div>
+                        
+                        <div class="wizard-field" style="margin-top: 20px;">
+                            <label><i class="bi bi-clock"></i> Select Time Slot</label>
+                            <p style="font-size: 0.8rem; color: #94a3b8; margin: 5px 0 12px 0;">Available slots based on business hours</p>
+                            <div class="time-slots">
+                                <button type="button" class="time-slot" onclick="selectTime(this, '09:00', '9:00 AM')">9:00 AM</button>
+                                <button type="button" class="time-slot" onclick="selectTime(this, '10:00', '10:00 AM')">10:00 AM</button>
+                                <button type="button" class="time-slot" onclick="selectTime(this, '11:00', '11:00 AM')">11:00 AM</button>
+                                <button type="button" class="time-slot" onclick="selectTime(this, '12:00', '12:00 PM')">12:00 PM</button>
+                                <button type="button" class="time-slot" onclick="selectTime(this, '13:00', '1:00 PM')">1:00 PM</button>
+                                <button type="button" class="time-slot" onclick="selectTime(this, '14:00', '2:00 PM')">2:00 PM</button>
+                                <button type="button" class="time-slot" onclick="selectTime(this, '15:00', '3:00 PM')">3:00 PM</button>
+                                <button type="button" class="time-slot" onclick="selectTime(this, '16:00', '4:00 PM')">4:00 PM</button>
+                                <button type="button" class="time-slot" onclick="selectTime(this, '17:00', '5:00 PM')">5:00 PM</button>
+                                <button type="button" class="time-slot" onclick="selectTime(this, '18:00', '6:00 PM')">6:00 PM</button>
+                                <button type="button" class="time-slot" onclick="selectTime(this, '19:00', '7:00 PM')">7:00 PM</button>
+                            </div>
+                            <input type="hidden" name="appointment_time" id="appointmentTime" required>
+                        </div>
+                        
+                        <div class="wizard-buttons">
+                            <button type="button" class="wizard-btn back" onclick="goToStep(1)">
+                                <i class="bi bi-arrow-left"></i> Back
+                            </button>
+                            <button type="button" class="wizard-btn next" id="continueBtn2" onclick="checkAuthAndGoToStep(3)" disabled>
+                                Continue <i class="bi bi-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- STEP 3: YOUR DETAILS -->
+                    <div class="wizard-panel" id="panel3">
+                        <div style="text-align: center; margin-bottom: 25px;">
+                            <div style="font-size: 2.5rem; margin-bottom: 10px;">👤</div>
+                            <h3 style="font-size: 1.4rem; font-weight: 700; color: #1e293b; margin-bottom: 5px;">Almost done!</h3>
+                            <p style="color: #64748b; font-size: 0.95rem;">Enter your contact details</p>
+                        </div>
+                        
+                        <div class="wizard-field">
+                            <label><i class="bi bi-person"></i> Your Name *</label>
+                            <input type="text" name="client_name" id="clientName" placeholder="Enter your full name" value="{{ client_name }}" required>
+                        </div>
+                        
+                        <div class="wizard-field" style="margin-top: 15px;">
+                            <label><i class="bi bi-phone"></i> Phone Number *</label>
+                            <input type="tel" name="client_phone" id="clientPhone" placeholder="10-digit mobile number" pattern="[0-9]{10}" maxlength="10" required>
+                        </div>
+                        
+                        <div class="wizard-field" style="margin-top: 15px;">
+                            <label><i class="bi bi-envelope"></i> Email (Optional)</label>
+                            <input type="email" name="client_email" placeholder="your@email.com" value="{{ client_email }}">
+                        </div>
+                        
+                        <div class="wizard-field" style="margin-top: 15px;">
+                            <label><i class="bi bi-chat-dots"></i> Notes (Optional)</label>
+                            <textarea name="notes" placeholder="Any special requests..." rows="2" maxlength="200"></textarea>
+                        </div>
+
+                        <!-- Booking Summary -->
+                        <div class="booking-summary" id="bookingSummary">
+                            <div class="summary-title"><i class="bi bi-receipt"></i> Booking Summary</div>
+                            <div class="summary-row">
+                                <span>Service:</span>
+                                <span id="summaryService">-</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Duration:</span>
+                                <span id="summaryDuration">-</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Date:</span>
+                                <span id="summaryDate">-</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Time:</span>
+                                <span id="summaryTime">-</span>
+                            </div>
+                            <div class="summary-row" style="border-top: 2px solid #e2e8f0; margin-top: 8px; padding-top: 12px;">
+                                <span style="font-weight: 600; color: #1e293b;">Total:</span>
+                                <span id="summaryPrice" style="font-size: 1.2rem; font-weight: 800; color: #4f46e5;">-</span>
+                            </div>
+                        </div>
+                        
+                        <div class="wizard-buttons">
+                            <button type="button" class="wizard-btn back" onclick="goToStep(2)">
+                                <i class="bi bi-arrow-left"></i> Back
+                            </button>
+                            <button type="submit" class="wizard-btn submit" id="submitBtn">
+                                <span class="btn-text"><i class="bi bi-check-circle"></i> Confirm Booking</span>
+                                <span class="btn-loader" style="display: none;"><span class="spinner"></span> Booking...</span>
+                            </button>
+                        </div>
+                        
+                        {% if not user.is_authenticated %}
+                        <p style="text-align: center; margin-top: 15px; color: #94a3b8; font-size: 0.8rem;">
+                            <i class="bi bi-info-circle"></i> You'll need to login to complete booking
+                        </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Trust Badges -->
+        <div style="display: flex; justify-content: center; gap: 30px; margin-top: 25px; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 6px; color: #64748b; font-size: 0.85rem;">
+                <i class="bi bi-shield-check" style="color: #10b981;"></i> Secure
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px; color: #64748b; font-size: 0.85rem;">
+                <i class="bi bi-lightning" style="color: #f59e0b;"></i> Instant Confirm
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px; color: #64748b; font-size: 0.85rem;">
+                <i class="bi bi-x-circle" style="color: #3b82f6;"></i> Free Cancel
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Booking Wizard JavaScript Functions
+let selectedService = null;
+let selectedServiceData = {};
+
+// Step 1: Service Selection
+function selectServiceWizard(element, serviceId, serviceName, servicePrice, serviceDuration) {
+    // Remove previous selection
+    document.querySelectorAll('.service-item').forEach(item => {
+        item.classList.remove('selected');
+    });
+    
+    // Add selection to current item
+    element.classList.add('selected');
+    
+    // Store selected service data
+    selectedService = serviceId;
+    selectedServiceData = {
+        id: serviceId,
+        name: serviceName,
+        price: servicePrice,
+        duration: serviceDuration
+    };
+    
+    // Enable continue button
+    const continueBtn = document.getElementById('continueBtn1');
+    continueBtn.disabled = false;
+    
+    // Set hidden input value
+    document.getElementById('selectedServiceInput').value = serviceId;
+    
+    // Update booking summary immediately
+    document.getElementById('summaryService').textContent = serviceName;
+    document.getElementById('summaryDuration').textContent = serviceDuration + ' min';
+    document.getElementById('summaryPrice').textContent = '₹' + servicePrice;
+    
+    console.log('Service selected:', selectedServiceData);
+}
+
+// Auth Check & Navigation
+function checkAuthAndGoToStep(stepNumber) {
+    {% if not user.is_authenticated %}
+        const bookingState = {
+            step: stepNumber,
+            serviceId: document.getElementById('selectedServiceInput') ? document.getElementById('selectedServiceInput').value : '',
+            date: document.getElementById('appointmentDate') ? document.getElementById('appointmentDate').value : '',
+            time: document.getElementById('appointmentTime') ? document.getElementById('appointmentTime').value : ''
+        };
+        sessionStorage.setItem('pendingWizard', JSON.stringify(bookingState));
+
+        const currentUrl = encodeURIComponent(window.location.pathname + window.location.search);
+        window.location.href = "{% url 'accounts:login' %}?next=" + currentUrl;
+    {% else %}
+        goToStep(stepNumber);
+    {% endif %}
+}
+
+// Step Navigation
+function goToStep(stepNumber) {
+    // Hide all panels
+    document.querySelectorAll('.wizard-panel').forEach(panel => {
+        panel.classList.remove('active');
+    });
+    
+    // Hide all step indicators
+    document.querySelectorAll('.wizard-step').forEach(step => {
+        step.classList.remove('active');
+    });
+    
+    // Hide all lines
+    document.querySelectorAll('.wizard-line').forEach(line => {
+        line.style.opacity = '0.3';
+    });
+    
+    // Show current panel
+    const currentPanel = document.getElementById('panel' + stepNumber);
+    if (currentPanel) {
+        currentPanel.classList.add('active');
+    }
+    
+    // Show current step indicator
+    const currentStep = document.querySelector(`.wizard-step[data-step="${stepNumber}"]`);
+    if (currentStep) {
+        currentStep.classList.add('active');
+    }
+    
+    // Show lines before current step
+    for (let i = 1; i < stepNumber; i++) {
+        const line = document.getElementById('line' + i);
+        if (line) line.style.opacity = '1';
+    }
+    
+    // Scroll to top of form
+    document.getElementById('bookingForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// Step 2: Time Selection
+function selectTime(element, timeValue, displayTime) {
+    // Remove previous selection
+    document.querySelectorAll('.time-slot').forEach(slot => {
+        slot.classList.remove('selected');
+    });
+    
+    // Add selection to current slot
+    element.classList.add('selected');
+    
+    // Store time value
+    document.getElementById('appointmentTime').value = timeValue;
+    
+    // Update summary
+    document.getElementById('summaryTime').textContent = displayTime;
+    
+    // Enable continue button
+    const continueBtn = document.getElementById('continueBtn2');
+    const dateInput = document.getElementById('appointmentDate');
+    if (dateInput.value && timeValue) {
+        continueBtn.disabled = false;
+    }
+}
+
+// Update continue button when date changes
+document.addEventListener('DOMContentLoaded', function() {
+    const dateInput = document.getElementById('appointmentDate');
+    if (dateInput) {
+        dateInput.addEventListener('change', function() {
+            const continueBtn = document.getElementById('continueBtn2');
+            const timeInput = document.getElementById('appointmentTime');
+            if (this.value && timeInput.value) {
+                continueBtn.disabled = false;
+            }
+            
+            // Update summary
+            if (this.value) {
+                const date = new Date(this.value);
+                const options = { weekday: 'short', month: 'short', day: 'numeric' };
+                document.getElementById('summaryDate').textContent = date.toLocaleDateString('en-US', options);
+            }
+        });
+    }
+    
+    // Handle form submission
+    const bookingForm = document.getElementById('bookingForm');
+    if (bookingForm) {
+        bookingForm.addEventListener('submit', function(e) {
+            // Update booking summary before submitting
+            if (selectedServiceData) {
+                document.getElementById('summaryService').textContent = selectedServiceData.name;
+                document.getElementById('summaryDuration').textContent = selectedServiceData.duration + ' min';
+                document.getElementById('summaryPrice').textContent = '₹' + selectedServiceData.price;
+            }
+            // Clear sessionStorage so it doesn't reappear
+            sessionStorage.removeItem('pendingWizard');
+        });
+    }
+
+    {% if user.is_authenticated %}
+    // Restore state from sessionStorage if redirected back from login
+    const savedStateStr = sessionStorage.getItem('pendingWizard');
+    if (savedStateStr) {
+        try {
+            const savedState = JSON.parse(savedStateStr);
+            sessionStorage.removeItem('pendingWizard'); // prevent getting stuck
+            
+            setTimeout(() => {
+                if (savedState.serviceId) {
+                    let serviceEl = document.querySelector(`.service-item[data-service-id="${savedState.serviceId}"]`);
+                    if (serviceEl) serviceEl.click();
+                }
+                
+                if (savedState.date) {
+                    let dateInput = document.getElementById('appointmentDate');
+                    if (dateInput) {
+                        dateInput.value = savedState.date;
+                        dateInput.dispatchEvent(new Event('change'));
+                    }
+                }
+                
+                if (savedState.time) {
+                    let timeEl = document.querySelector(`.time-slot[onclick*="'${savedState.time}'"]`);
+                    if (timeEl) timeEl.click();
+                }
+                
+                if (savedState.step) {
+                    goToStep(savedState.step);
+                }
+            }, 100);
+        } catch (error) {
+            console.error("Error restoring booking state", error);
+        }
+    }
+    {% endif %}
+
+    {% if pending_booking %}
+    // Server-side fallback (if any)
+    setTimeout(() => {
+        let pendingServiceId = "{{ pending_booking.service|default:'' }}";
+        if (pendingServiceId) {
+            let serviceEl = document.querySelector(`.service-item[data-service-id="${pendingServiceId}"]`);
+            if (serviceEl) serviceEl.click();
+        }
+        
+        let pendingDate = "{{ pending_booking.appointment_date|default:'' }}";
+        if (pendingDate) {
+            let dateInput = document.getElementById('appointmentDate');
+            if(dateInput) {
+                dateInput.value = pendingDate;
+                dateInput.dispatchEvent(new Event('change'));
+            }
+        }
+        
+        let pendingTime = "{{ pending_booking.appointment_time|default:'' }}";
+        if (pendingTime) {
+            let timeEl = document.querySelector(`.time-slot[onclick*="'${pendingTime}'"]`);
+            if (timeEl) timeEl.click();
+        }
+        
+        let pendingPhone = "{{ pending_booking.client_phone|default:'' }}";
+        if (pendingPhone) {
+            let phoneInput = document.getElementById('clientPhone');
+            if (phoneInput) phoneInput.value = pendingPhone;
+        }
+        
+        {% if pending_step %}
+        goToStep({{ pending_step }});
+        {% else %}
+        goToStep(3);
+        {% endif %}
+    }, 150);
+    {% endif %}
+});
+</script>

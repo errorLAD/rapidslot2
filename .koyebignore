@@ -1,0 +1,81 @@
+# Git
+.git/
+.gitignore
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+env/
+ENV/
+
+# Environment variables
+.env
+.env.local
+.env.production
+
+# Database
+*.sqlite3
+db.sqlite3
+
+# Media files (uploaded by users)
+media/
+
+# Static files (will be collected during build)
+staticfiles/
+
+# Logs
+*.log
+domain_verification.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Documentation (not needed for deployment)
+*.md
+docs/
+
+# Test files
+test_*.py
+tests/
+
+# Local development scripts
+*.py.bak
+fix_*.py
+debug_*.py
+check_*.py
+setup_*.py
+test_*.py
+verify_*.py
+diagnose_*.py
+rename_*.py
+swap_*.py
+list_*.py
+update_*.py

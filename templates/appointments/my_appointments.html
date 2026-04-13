@@ -1,0 +1,691 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Appointments{% endblock %}
+
+{% block content %}
+<div class="appointments-page">
+    <!-- Header Section -->
+    <div class="page-header">
+        <div class="header-content">
+            <div class="header-left">
+                <button onclick="history.back()" class="back-button">
+                    <i class="bi bi-arrow-left"></i>
+                    Back
+                </button>
+                <h1 class="page-title">My Appointments</h1>
+            </div>
+            <div class="header-right">
+                <a href="{% url 'appointments:home' %}" class="book-new-btn">
+                    <i class="bi bi-plus-circle"></i>
+                    Book New
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="tab-navigation">
+        <button class="tab-btn active" onclick="showTab('upcoming')" id="upcoming-tab-btn">
+            <i class="bi bi-calendar-check"></i>
+            Upcoming
+        </button>
+        <button class="tab-btn" onclick="showTab('past')" id="past-tab-btn">
+            <i class="bi bi-clock-history"></i>
+            Past
+        </button>
+        <button class="tab-btn" onclick="showTab('cancelled')" id="cancelled-tab-btn">
+            <i class="bi bi-x-circle"></i>
+            Cancelled
+        </button>
+    </div>
+
+    <!-- Tab Content -->
+    <div class="content-wrapper">
+        <!-- Upcoming Appointments -->
+        <div class="tab-content active" id="upcoming-tab">
+            {% if upcoming_appointments %}
+                <div class="appointments-grid">
+                    {% for appt in upcoming_appointments %}
+                    <div class="appointment-card">
+                        <div class="card-status status-{{ appt.status }}">
+                            <i class="bi bi-{% if appt.status == 'confirmed' %}check-circle{% else %}clock{% endif %}"></i>
+                            {{ appt.get_status_display }}
+                        </div>
+                        
+                        <div class="card-body">
+                            <div class="appointment-header">
+                                <div class="date-info">
+                                    <div class="date">{{ appt.appointment_date|date:"d" }}</div>
+                                    <div class="month">{{ appt.appointment_date|date:"M" }}</div>
+                                </div>
+                                <div class="time-info">
+                                    <i class="bi bi-clock"></i>
+                                    {{ appt.appointment_time|time:"g:i A" }}
+                                </div>
+                            </div>
+                            
+                            <div class="service-info">
+                                <h3 class="service-name">{{ appt.service.name }}</h3>
+                                <div class="provider-name">
+                                    <i class="bi bi-person"></i>
+                                    {{ appt.service_provider.business_name }}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card-actions">
+                            <a href="{% url 'providers:appointment_detail' appt.id %}" class="action-btn view-btn">
+                                <i class="bi bi-eye"></i>
+                                View
+                            </a>
+                            {% if appt.can_be_cancelled %}
+                            <a href="{% url 'appointments:cancel_appointment' appt.id %}" class="action-btn cancel-btn"
+                               onclick="return confirm('Are you sure you want to cancel this appointment?')">
+                                <i class="bi bi-x-lg"></i>
+                                Cancel
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="bi bi-calendar-x"></i>
+                    </div>
+                    <h3>No upcoming appointments</h3>
+                    <p>When you book appointments, they'll appear here</p>
+                    <a href="{% url 'appointments:home' %}" class="book-first-btn">
+                        <i class="bi bi-plus-circle"></i>
+                        Book Your First Appointment
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Past Appointments -->
+        <div class="tab-content" id="past-tab">
+            {% if past_appointments %}
+                <div class="appointments-grid">
+                    {% for appt in past_appointments %}
+                    <div class="appointment-card completed">
+                        <div class="card-status status-completed">
+                            <i class="bi bi-check-circle"></i>
+                            Completed
+                        </div>
+                        
+                        <div class="card-body">
+                            <div class="appointment-header">
+                                <div class="date-info">
+                                    <div class="date">{{ appt.appointment_date|date:"d" }}</div>
+                                    <div class="month">{{ appt.appointment_date|date:"M" }}</div>
+                                </div>
+                                <div class="time-info">
+                                    <i class="bi bi-clock"></i>
+                                    {{ appt.appointment_time|time:"g:i A" }}
+                                </div>
+                            </div>
+                            
+                            <div class="service-info">
+                                <h3 class="service-name">{{ appt.service.name }}</h3>
+                                <div class="provider-name">
+                                    <i class="bi bi-person"></i>
+                                    {{ appt.service_provider.business_name }}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card-actions">
+                            <a href="{% url 'providers:appointment_detail' appt.id %}" class="action-btn view-btn">
+                                <i class="bi bi-eye"></i>
+                                View
+                            </a>
+                            {% if appt.can_be_rebooked %}
+                            <a href="{% url 'appointments:home' %}" class="action-btn rebook-btn">
+                                <i class="bi bi-arrow-clockwise"></i>
+                                Rebook
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="bi bi-calendar-check"></i>
+                    </div>
+                    <h3>No past appointments</h3>
+                    <p>Your completed appointments will appear here</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Cancelled Appointments -->
+        <div class="tab-content" id="cancelled-tab">
+            {% if cancelled_appointments %}
+                <div class="appointments-grid">
+                    {% for appt in cancelled_appointments %}
+                    <div class="appointment-card cancelled">
+                        <div class="card-status status-cancelled">
+                            <i class="bi bi-x-circle"></i>
+                            Cancelled
+                        </div>
+                        
+                        <div class="card-body">
+                            <div class="appointment-header">
+                                <div class="date-info">
+                                    <div class="date">{{ appt.appointment_date|date:"d" }}</div>
+                                    <div class="month">{{ appt.appointment_date|date:"M" }}</div>
+                                </div>
+                                <div class="time-info">
+                                    <i class="bi bi-clock"></i>
+                                    {{ appt.appointment_time|time:"g:i A" }}
+                                </div>
+                            </div>
+                            
+                            <div class="service-info">
+                                <h3 class="service-name">{{ appt.service.name }}</h3>
+                                <div class="provider-name">
+                                    <i class="bi bi-person"></i>
+                                    {{ appt.service_provider.business_name }}
+                                </div>
+                                <div class="cancelled-date">
+                                    <i class="bi bi-calendar-x"></i>
+                                    Cancelled: {{ appt.updated_at|date:"M d, Y" }}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card-actions">
+                            <a href="{% url 'providers:appointment_detail' appt.id %}" class="action-btn view-btn">
+                                <i class="bi bi-eye"></i>
+                                View
+                            </a>
+                            {% if appt.can_be_rebooked %}
+                            <a href="{% url 'appointments:home' %}" class="action-btn rebook-btn">
+                                <i class="bi bi-arrow-clockwise"></i>
+                                Rebook
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="bi bi-calendar-x"></i>
+                    </div>
+                    <h3>No cancelled appointments</h3>
+                    <p>Good news! You haven't cancelled any appointments</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.appointments-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Header */
+.page-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.back-button {
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: white;
+    padding: 10px 16px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.back-button:hover {
+    background: rgba(255,255,255,0.3);
+    transform: translateY(-1px);
+}
+
+.page-title {
+    color: white;
+    font-size: 24px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.book-new-btn {
+    background: #10b981;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.book-new-btn:hover {
+    background: #059669;
+    transform: translateY(-1px);
+}
+
+/* Tab Navigation */
+.tab-navigation {
+    display: flex;
+    background: white;
+    border-radius: 16px;
+    padding: 8px;
+    margin-bottom: 30px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    gap: 8px;
+}
+
+.tab-btn {
+    flex: 1;
+    background: transparent;
+    border: none;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-weight: 500;
+    font-size: 14px;
+    color: #6b7280;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.tab-btn.active {
+    background: #667eea;
+    color: white;
+}
+
+.tab-btn:hover:not(.active) {
+    background: #f3f4f6;
+}
+
+/* Content */
+.content-wrapper {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+/* Appointment Cards */
+.appointments-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.appointment-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.appointment-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+}
+
+.card-status {
+    padding: 8px 16px;
+    font-weight: 500;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.status-confirmed {
+    background: #10b981;
+    color: white;
+}
+
+.status-pending {
+    background: #f59e0b;
+    color: white;
+}
+
+.status-completed {
+    background: #6b7280;
+    color: white;
+}
+
+.status-cancelled {
+    background: #ef4444;
+    color: white;
+}
+
+.card-body {
+    padding: 20px;
+}
+
+.appointment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 15px;
+    gap: 15px;
+}
+
+.date-info {
+    text-align: center;
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 12px;
+    min-width: 60px;
+}
+
+.date {
+    font-size: 24px;
+    font-weight: 700;
+    color: #1f2937;
+    line-height: 1;
+}
+
+.month {
+    font-size: 12px;
+    color: #6b7280;
+    text-transform: uppercase;
+    font-weight: 500;
+    margin-top: 4px;
+}
+
+.time-info {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #6b7280;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.service-info {
+    flex: 1;
+}
+
+.service-name {
+    font-size: 18px;
+    font-weight: 600;
+    color: #1f2937;
+    margin: 0 0 8px 0;
+}
+
+.provider-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #6b7280;
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+.cancelled-date {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #ef4444;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.card-actions {
+    padding: 15px 20px;
+    background: #f8fafc;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.action-btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 13px;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.view-btn {
+    background: #667eea;
+    color: white;
+}
+
+.view-btn:hover {
+    background: #5a67d8;
+}
+
+.cancel-btn {
+    background: #ef4444;
+    color: white;
+}
+
+.cancel-btn:hover {
+    background: #dc2626;
+}
+
+.rebook-btn {
+    background: #10b981;
+    color: white;
+}
+
+.rebook-btn:hover {
+    background: #059669;
+}
+
+/* Empty States */
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+}
+
+.empty-icon {
+    font-size: 48px;
+    color: #d1d5db;
+    margin-bottom: 20px;
+}
+
+.empty-state h3 {
+    color: #374151;
+    font-size: 20px;
+    margin: 0 0 10px 0;
+}
+
+.empty-state p {
+    color: #6b7280;
+    font-size: 16px;
+    margin: 0 0 20px 0;
+}
+
+.book-first-btn {
+    background: #667eea;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.book-first-btn:hover {
+    background: #5a67d8;
+    transform: translateY(-1px);
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+    .appointments-page {
+        padding: 15px;
+    }
+    
+    .header-content {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+    
+    .header-left {
+        justify-content: center;
+    }
+    
+    .page-title {
+        font-size: 20px;
+        text-align: center;
+    }
+    
+    .tab-navigation {
+        flex-direction: column;
+        gap: 4px;
+    }
+    
+    .tab-btn {
+        justify-content: flex-start;
+    }
+    
+    .appointments-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+    
+    .appointment-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    
+    .date-info {
+        min-width: auto;
+        width: 100%;
+        flex-direction: row;
+        justify-content: center;
+        gap: 12px;
+    }
+    
+    .card-actions {
+        justify-content: center;
+    }
+    
+    .action-btn {
+        flex: 1;
+        justify-content: center;
+        min-width: 120px;
+    }
+}
+
+@media (max-width: 480px) {
+    .appointments-page {
+        padding: 10px;
+    }
+    
+    .page-header {
+        padding: 15px;
+        margin-bottom: 20px;
+    }
+    
+    .back-button,
+    .book-new-btn {
+        padding: 8px 16px;
+        font-size: 13px;
+    }
+    
+    .tab-btn {
+        padding: 10px 14px;
+        font-size: 13px;
+    }
+    
+    .content-wrapper {
+        padding: 15px;
+    }
+    
+    .card-body {
+        padding: 15px;
+    }
+    
+    .service-name {
+        font-size: 16px;
+    }
+    
+    .action-btn {
+        padding: 6px 12px;
+        font-size: 12px;
+        min-width: 100px;
+    }
+}
+</style>
+
+<script>
+function showTab(tabName) {
+    // Hide all tabs
+    const tabs = document.querySelectorAll('.tab-content');
+    tabs.forEach(tab => tab.classList.remove('active'));
+    
+    // Remove active class from all buttons
+    const buttons = document.querySelectorAll('.tab-btn');
+    buttons.forEach(btn => btn.classList.remove('active'));
+    
+    // Show selected tab
+    document.getElementById(tabName + '-tab').classList.add('active');
+    
+    // Add active class to clicked button
+    document.getElementById(tabName + '-tab-btn').classList.add('active');
+}
+</script>
+{% endblock %}

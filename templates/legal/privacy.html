@@ -1,0 +1,216 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Privacy Policy - RapidSlot{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-5">
+                    <h1 class="display-4 fw-bold mb-4">Privacy Policy</h1>
+                    <p class="lead text-muted mb-5">Last updated: {% now "F d, Y" %}</p>
+                    
+                    <div class="privacy-content">
+                        <section class="mb-5">
+                            <h2 class="h3 fw-bold mb-3">1. Introduction</h2>
+                            <p>RapidSlot ("we," "our," or "us") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, and protect your information when you use our appointment booking platform.</p>
+                        </section>
+
+                        <section class="mb-5">
+                            <h2 class="h3 fw-bold mb-3">2. Information We Collect</h2>
+                            <h4 class="h5 fw-semibold mb-2">2.1 Personal Information</h4>
+                            <ul>
+                                <li><strong>Name and contact details:</strong> Email address, phone number</li>
+                                <li><strong>Account information:</strong> Username, password, profile information</li>
+                                <li><strong>Business information:</strong> For service providers, business name, address, services offered</li>
+                                <li><strong>Payment information:</strong> Billing address, payment method details</li>
+                            </ul>
+                            
+                            <h4 class="h5 fw-semibold mb-2 mt-3">2.2 Usage Information</h4>
+                            <ul>
+                                <li><strong>Booking data:</strong> Appointment details, service preferences</li>
+                                <li><strong>Interaction data:</strong> Pages visited, features used, time spent</li>
+                                <li><strong>Device information:</strong> IP address, browser type, operating system</li>
+                                <li><strong>Location data:</strong> General location for service discovery</li>
+                            </ul>
+                        </section>
+
+                        <section class="mb-5">
+                            <h2 class="h3 fw-bold mb-3">3. How We Use Your Information</h2>
+                            <h4 class="h5 fw-semibold mb-2">3.1 Service Provision</h4>
+                            <ul>
+                                <li>Facilitate appointment bookings and management</li>
+                                <li>Connect clients with appropriate service providers</li>
+                                <li>Send booking confirmations and reminders</li>
+                                <li>Process payments and handle billing</li>
+                            </ul>
+                            
+                            <h4 class="h5 fw-semibold mb-2 mt-3">3.2 Platform Improvement</h4>
+                            <ul>
+                                <li>Analyze usage patterns to improve our service</li>
+                                <li>Personalize user experience and recommendations</li>
+                                <li>Develop new features and services</li>
+                                <li>Conduct research and analytics</li>
+                            </ul>
+                            
+                            <h4 class="h5 fw-semibold mb-2 mt-3">3.3 Communication</h4>
+                            <ul>
+                                <li>Send important service updates and notifications</li>
+                                <li>Respond to customer inquiries and support requests</li>
+                                <li>Share relevant promotional content (with consent)</li>
+                                <li>Send marketing communications (opt-in only)</li>
+                            </ul>
+                        </section>
+
+                        <section class="mb-5">
+                            <h2 class="h3 fw-bold mb-3">4. Information Sharing</h2>
+                            <h4 class="h5 fw-semibold mb-2">4.1 Service Providers</h4>
+                            <p>We share necessary client information with service providers to fulfill bookings, including:</p>
+                            <ul>
+                                <li>Name and contact information</li>
+                                <li>Booking details and service preferences</li>
+                                <li>Payment status (not full payment details)</li>
+                            </ul>
+                            
+                            <h4 class="h5 fw-semibold mb-2">4.2 Third-Party Services</h4>
+                            <p>We may share information with:</p>
+                            <ul>
+                                <li><strong>Payment processors:</strong> To handle transactions securely</li>
+                                <li><strong>Analytics providers:</strong> To understand platform usage</li>
+                                <li><strong>Communication services:</strong> To send emails and SMS</li>
+                                <li><strong>Hosting providers:</strong> To store and serve our application</li>
+                            </ul>
+                            
+                            <h4 class="h5 fw-semibold mb-2 mt-3"><i class="bi bi-credit-card me-2"></i>Payment Processing</h4>
+                            <p>For payment processing, we use secure payment gateways:</p>
+                            <ul>
+                                <li><i class="bi bi-database me-2"></i><strong>Payment data:</strong> Transaction details are shared with payment processors for processing</li>
+                                <li><i class="bi bi-shield-check me-2"></i><strong>Compliance:</strong> Payment processors comply with industry security and data protection regulations</li>
+                                <li><i class="bi bi-lock me-2"></i><strong>Data protection:</strong> Payment information is encrypted and tokenized</li>
+                                <li><i class="bi bi-file-lock me-2"></i><strong>Privacy policy:</strong> Payment processor privacy policies govern payment data handling</li>
+                                <li><i class="bi bi-hand-thumbs-up me-2"></i><strong>User agreement:</strong> Users agree to payment processor terms when making payments</li>
+                                <li><i class="bi bi-globe me-2"></i><strong>International transfers:</strong> Payment data may be processed outside your country</li>
+                            </ul>
+                            
+                            <div class="alert alert-info mt-3">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div>
+                                        <strong>Razorpay Privacy Policy:</strong> Learn how Razorpay protects your payment and personal information.
+                                    </div>
+                                    <a href="https://violet-tyne-19.tiiny.site" target="_blank" class="btn btn-primary btn-sm">
+                                        <i class="bi bi-box-arrow-up-right me-1"></i>
+                                        View Razorpay Privacy
+                                    </a>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="mb-5">
+                            <h2 class="h3 fw-bold mb-3">5. Data Security</h2>
+                            <p>We implement appropriate security measures to protect your information:</p>
+                            <ul>
+                                <li><strong>Encryption:</strong> Data is encrypted in transit and at rest</li>
+                                <li><strong>Access controls:</strong> Limited access to authorized personnel</li>
+                                <li><strong>Regular audits:</strong> Security assessments and penetration testing</li>
+                                <li><strong>Compliance:</strong> Adherence to data protection regulations</li>
+                            </ul>
+                        </section>
+
+                        <section class="mb-5">
+                            <h2 class="h3 fw-bold mb-3">6. Cookies and Tracking</h2>
+                            <h4 class="h5 fw-semibold mb-2">6.1 Essential Cookies</h4>
+                            <ul>
+                                <li>Authentication and session management</li>
+                                <li>Security and fraud prevention</li>
+                                <li>Platform functionality</li>
+                            </ul>
+                            
+                            <h4 class="h5 fw-semibold mb-2 mt-3">6.2 Analytics Cookies</h4>
+                            <ul>
+                                <li>Website usage analysis</li>
+                                <li>Performance monitoring</li>
+                                <li>User behavior insights</li>
+                            </ul>
+                            
+                            <h4 class="h5 fw-semibold mb-2 mt-3">6.3 Marketing Cookies</h4>
+                            <ul>
+                                <li>Personalized advertising (with consent)</li>
+                                <li>Campaign effectiveness tracking</li>
+                                <li>Cross-site behavioral tracking</li>
+                            </ul>
+                        </section>
+
+                        <section class="mb-5">
+                            <h2 class="h3 fw-bold mb-3">7. Your Rights</h2>
+                            <h4 class="h5 fw-semibold mb-2">7.1 Access and Correction</h4>
+                            <ul>
+                                <li>View your personal information</li>
+                                <li>Update or correct inaccurate data</li>
+                                <li>Download your data in portable format</li>
+                            </ul>
+                            
+                            <h4 class="h5 fw-semibold mb-2 mt-3">7.2 Deletion and Portability</h4>
+                            <ul>
+                                <li>Delete your account and associated data</li>
+                                <li>Request data portability</li>
+                                <li>Object to processing of your data</li>
+                            </ul>
+                            
+                            <h4 class="h5 fw-semibold mb-2 mt-3">7.3 Marketing Preferences</h4>
+                            <ul>
+                                <li>Opt-out of marketing communications</li>
+                                <li>Manage cookie preferences</li>
+                                <li>Control data sharing preferences</li>
+                            </ul>
+                        </section>
+
+                        <section class="mb-5">
+                            <h2 class="h3 fw-bold mb-3">8. Data Retention</h2>
+                            <p>We retain your information only as long as necessary:</p>
+                            <ul>
+                                <li><strong>Active accounts:</strong> Retained for the duration of service</li>
+                                <li><strong>Deleted accounts:</strong> Data removed within 30 days</li>
+                                <li><strong>Legal requirements:</strong> Retained as required by law</li>
+                                <li><strong>Business records:</strong> Kept for operational and legal purposes</li>
+                            </ul>
+                        </section>
+
+                        <section class="mb-5">
+                            <h2 class="h3 fw-bold mb-3">9. Children's Privacy</h2>
+                            <p>Our service is not intended for children under 13. We do not knowingly collect personal information from children under 13. If we become aware of such collection, we will delete it immediately.</p>
+                        </section>
+
+                        <section class="mb-5">
+                            <h2 class="h3 fw-bold mb-3">10. International Data Transfers</h2>
+                            <p>Your information may be transferred to and processed in countries other than your own. We ensure appropriate safeguards are in place for international data transfers.</p>
+                        </section>
+
+                        <section class="mb-5">
+                            <h2 class="h3 fw-bold mb-3">11. Changes to This Policy</h2>
+                            <p>We may update this Privacy Policy from time to time. Changes will be posted on this page and, where appropriate, notified to users via email.</p>
+                        </section>
+
+                        <section class="mb-5">
+                            <h2 class="h3 fw-bold mb-3">12. Contact Us</h2>
+                            <p>For questions about this Privacy Policy, please contact us at:</p>
+                            <ul>
+                                <li>Email: ab.mishra@yahoo.com</li>
+                                <li>Phone: [Your Phone Number]</li>
+                                <li>Address: Noida 62, UP</li>
+                            </ul>
+                            <li><strong>Data Protection Officer:</strong> dpo@rapidslot.com</li>
+                        </section>
+                    </div>
+
+                    <div class="alert alert-success">
+                        <h5 class="alert-heading">Your Privacy Matters</h5>
+                        <p class="mb-0">We are committed to protecting your privacy and being transparent about our data practices. If you have any questions or concerns, please don't hesitate to contact us.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
